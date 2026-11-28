@@ -1,0 +1,40 @@
+{
+  "schema": "one-big-math.proof-receipt.v1",
+  "id": "obm-5f35e08c-507b-412a-bbdb-d11d5789e30a",
+  "missionSlug": "walking-end",
+  "verdict": "accepted",
+  "checkedAt": "2026-11-28T13:12:25.333Z",
+  "statement": {
+    "filename": "walking-end-four-loops-target.en",
+    "sha256": "24bb0e4b67c4a852847e68a44f1ab6e08b3bf68c122436809bd41cdd6e89385e"
+  },
+  "proof": {
+    "filename": "four-loops.en",
+    "sha256": "b9bb32934420b62c0416c78e913c9831bebcc326b2c46a1be821579c5029cb7e"
+  },
+  "verifier": {
+    "name": "Endash",
+    "version": "0.1.0-preview.0",
+    "executable": {
+      "filename": "index.cjs",
+      "sha256": "26dd1ef6493c7bb04324002c05821a80080bf7bc9175112f971e7afccf0d3c76"
+    },
+    "library": {
+      "filename": "walking-end.json",
+      "sha256": "4c536cf5119a3cde9f5749887bbf6b15f67709b90886514f445ed03ca9e13a67"
+    },
+    "container": "sha256:bc73858c4ddd563c922e80deaadd724618101be3352d887129a9028889db2482"
+  },
+  "policy": "exact-statement-no-axioms-v1",
+  "declarations": [
+    "OneBigMath.Demo.fourLoops"
+  ],
+  "source": {
+    "repository": "hotdocx/one-big-math-proofs",
+    "pullRequest": 1,
+    "commit": "6ffdd5ad608c4ad229ce580d9f0004b51dee198f",
+    "blob": "be92f9edc18d9e496d89bf2e4b8fae7f08a5849d",
+    "path": "proofs/walking-end/four-loops.en",
+    "contributor": "hotdocx"
+  }
+}
