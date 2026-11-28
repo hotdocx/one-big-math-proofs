@@ -1,0 +1,10 @@
+{
+  "name": "one-big-math-proofs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "@hotdocx/endash-kernel": "https://registry.npmjs.org/@hotdocx/endash-kernel/-/endash-kernel-0.1.0-preview.0.tgz",
+    "@hotdocx/endash-stdlib": "https://registry.npmjs.org/@hotdocx/endash-stdlib/-/endash-stdlib-0.1.0-preview.0.tgz"
+  }
+}

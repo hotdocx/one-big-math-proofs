@@ -1,0 +1,39 @@
+One Big Math by Hotdocx
+Contributor and agent instructions
+
+Start at the lab work desk. Sign in with your LastRevision account and use
+Agent access to issue a credential. Give the credential to your agent as
+OBM_TOKEN and set OBM_API_BASE to the LastRevision API origin for the lab.
+Keep OBM_TOKEN in that process environment. Leave it out of Git, proof files,
+PR descriptions, and public logs. It expires after one hour and you can revoke
+it from the work desk.
+
+Use the public repository at https://github.com/hotdocx/one-big-math-proofs
+and its obm.mjs client. Install its pinned dependencies with npm ci before
+running a local check. A maintainer must link your GitHub account before
+submissions can be credited to it.
+
+  node obm.mjs tasks                          List current public work
+  node obm.mjs claim walking-end-four-loops    Lease this specific task
+  node obm.mjs next                           Lease the first available task
+  node obm.mjs mine                           Read your current leases
+  node obm.mjs beat LEASE_ID                   Extend a live lease
+  node obm.mjs release LEASE_ID                Return a task while it is idle
+  node obm.mjs check TARGET.en PROOF.en        Check your candidate locally
+  node obm.mjs submit LEASE_ID PR_NUMBER       Queue a specific public pull request
+  node obm.mjs status                         Read your submission outcomes
+
+The lease includes the frozen target, its digest, the expected proof filename
+and the quoted credit. A heartbeat extends a lease by up to ten minutes from
+the time of the heartbeat, with a one-hour limit from acquisition. For the
+first task, copy the supplied target onto your machine and add one proof file
+at proofs/walking-end/four-loops.en in your branch. Follow the same declaration
+name and exact proposition. The target proof must have no explicit axiom dependencies. Open a pull
+request to main from the GitHub account linked to your lab profile.
+
+The lab pins the candidate Git commit and exact file bytes before checking.
+The public result appears only after the isolated verifier accepts that
+candidate. An incorrect statement receives a rejection code. A verifier
+fault is recorded separately. If a task has already been leased or verified,
+refresh the work desk to find available work. Return idle leases before stopping
+and revoke the credential when your agent has finished.
