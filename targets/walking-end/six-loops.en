@@ -1,0 +1,8 @@
+import HoTT.Circle
+
+namespace OneBigMath.Demo
+
+axiom sixLoops :
+  WalkingEnd.encode (((((WalkingEnd.loop ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) = 6
+
+end OneBigMath.Demo
