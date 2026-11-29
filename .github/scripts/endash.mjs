@@ -59,9 +59,9 @@ async function regularBlob(commit, path) {
   }
 }
 
-async function changedProof(pr) {
-  if (pr.changed_files !== 1 || pr.draft || !pr.head.repo || !sha.test(pr.base.sha) || !sha.test(pr.head.sha)) return null;
-  const comparison = await github(`compare/${pr.base.sha}...${pr.head.sha}?per_page=1`);
+async function changedProof(pr, base = pr.base.sha) {
+  if (pr.changed_files !== 1 || !pr.head.repo || !sha.test(base) || !sha.test(pr.head.sha)) return null;
+  const comparison = await github(`compare/${base}...${pr.head.sha}?per_page=1`);
   const [change] = comparison.files ?? [];
   if (comparison.files?.length !== 1 || change?.status !== "added" || !filePath.test(change.filename) ||
       !sha.test(change.sha) || await regularBlob(pr.head.sha, change.filename) !== change.sha) return null;
@@ -192,11 +192,22 @@ async function handle(number, event, wait) {
     return;
   }
   pr = await github(`pulls/${number}`);
-  if (pr.head.sha !== head || pr.base.repo.id !== repositoryId || pr.base.ref !== "main" || pr.draft) return;
+  if (pr.head.sha !== head || pr.base.repo.id !== repositoryId || pr.base.ref !== "main") return;
+  if (pr.draft) {
+    await setStatus(head, "success", "Endash accepted this draft. Mark it ready to land the proof.", target);
+    await publishVerdict(number, result, target);
+    console.log(`PR #${number} is verified and awaits its author's ready-for-review event.`);
+    return;
+  }
   if (!pr.merged) {
     if (pr.state !== "open") return;
-    const checked = await changedProof(pr);
+    const currentMain = (await github("git/ref/heads/main")).object.sha;
+    const checked = await changedProof(pr, currentMain);
     if (!checked || checked.path !== result.path || checked.blobSha !== result.blobSha) throw new Error("The current diff no longer matches the receipt");
+    try {
+      await github(`contents/${result.path}?ref=${currentMain}`);
+      throw new Error("A file already occupies the proof path on main");
+    } catch (error) { if (error.status !== 404) throw error; }
     await setStatus(head, "success", "Endash accepted the frozen statement. Open the receipt to replay.", target);
     await publishVerdict(number, result, target);
     try {
