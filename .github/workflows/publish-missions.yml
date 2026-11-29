@@ -1,7 +1,6 @@
 name: Publish reviewed Endash missions
 on:
   push:
-    branches: [main]
     paths:
       - tasks.json
       - environments/registry.json
@@ -17,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository_id == '1475425185' && github.ref == 'refs/heads/main'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +24,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Qualify the exact declarations in the reviewed commit
         run: node .github/scripts/publish-missions.mjs qualify
       - name: Publish the qualified data to the lab

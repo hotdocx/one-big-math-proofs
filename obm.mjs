@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [command, ...args] = process.argv.slice(2);
-const repository = "hotdocx/one-big-math-proofs";
+const defaultRepository = "hotdocx/one-big-math-proofs";
 const production = "https://lastrevision-app.happywater-1696ca45.eastus2.azurecontainerapps.io";
 
 const environments = new URL(existsSync(new URL("./environments/registry.json",import.meta.url)) ? "./environments/" : "../proof-repository/environments/",import.meta.url);
@@ -42,6 +42,7 @@ async function credential() {
 async function request(path, { body, authenticated = true, pairedToken } = {}) {
   const token = authenticated ? pairedToken ?? await credential() : undefined;
   if (authenticated && !/^obm_[A-Za-z0-9_-]{43}$/.test(token ?? "")) throw new Error("Run node obm.mjs login, or set OBM_TOKEN to a desk credential.");
+  if (["catalog", "snapshot", "claim", "activity", "tasks", "leases"].includes(path.split("?")[0])) path += (path.includes("?") ? "&" : "?") + "repos=all";
   const response = await fetch(`${origin()}/api/one-big-math/v1/${path}`, {
     method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(30_000),
     headers: { ...(body ? { "content-type": "application/json" } : {}), ...(authenticated ? { authorization: `Bearer ${token}` } : {}) },
@@ -110,7 +111,7 @@ async function materialize(lease) {
   }
   const environmentId = lease.environmentId ?? originalPackageEnvironment;
   requireEnvironment(environmentId, "submission");
-  await writeFile(join(folder,"environment.json"),JSON.stringify({environmentId,statementSha256:lease.statementSha256})+"\n",{mode:0o600});
+  await writeFile(join(folder,"environment.json"),JSON.stringify({environmentId,statementSha256:lease.statementSha256,repository:lease.repository})+"\n",{mode:0o600});
   return { ...lease, environmentId, targetFile: target, proofFile: proof };
 }
 
@@ -130,16 +131,18 @@ async function send(leaseId) {
   if (!checked.ok) { process.exitCode = 1; return checked; }
   const { login } = api("user");
   const prepared = await request("submissions", { body: { action: "prepare", leaseId, githubLogin: login } });
-  if (prepared.repository !== repository || prepared.base !== "main" || prepared.expectedPath !== lease.expectedPath) throw new Error("Unexpected submission destination.");
-  const own = login.toLowerCase() === "hotdocx";
-  const fork = own ? repository : `${login}/one-big-math-proofs`;
+  const repository=lease.repository?.name ?? defaultRepository, branchName=lease.repository?.branch ?? "main";
+  if (!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(repository) || prepared.repository !== repository || prepared.base !== branchName ||
+      (lease.repository && prepared.repositoryId!==lease.repository.id) || prepared.expectedPath !== lease.expectedPath) throw new Error("Unexpected submission destination.");
+  const own = login.toLowerCase() === repository.split("/")[0].toLowerCase();
+  const fork = own ? repository : `${login}/${repository.split("/")[1]}`;
   if (!own) {
     execFileSync("gh", ["repo", "fork", repository, "--clone=false", "--remote=false"], { stdio: ["ignore", "ignore", "pipe"], timeout: 90_000 });
     if (api(`repos/${fork}`).parent?.full_name?.toLowerCase() !== repository) throw new Error("The destination must be a fork of the lab proof repository.");
   }
-  const base = api(`repos/${repository}/git/ref/heads/main`).object.sha;
+  const base = api(`repos/${repository}/git/ref/heads/${encodeURIComponent(branchName)}`).object.sha;
   const branch = `obm/${leaseId}-${digest(proof).slice(0, 16)}`;
-  const existing = api(`repos/${repository}/pulls?state=all&head=${encodeURIComponent(login + ":" + branch)}&base=main`)[0];
+  const existing = api(`repos/${repository}/pulls?state=all&head=${encodeURIComponent(login + ":" + branch)}&base=${encodeURIComponent(branchName)}`)[0];
   if (existing) return { pullRequest: existing.number, url: existing.html_url, head: existing.head.sha };
   const match = api(`repos/${fork}/git/matching-refs/heads/${branch}`).find((ref) => ref.ref === "refs/heads/" + branch);
   if (!match) await api(`repos/${fork}/git/refs`, "POST", { ref: "refs/heads/" + branch, sha: base });
@@ -152,7 +155,7 @@ async function send(leaseId) {
       throw new Error("The existing contribution branch differs from the checked proof.");
     }
   }
-  const pull = api(`repos/${repository}/pulls`, "POST", { title: `Prove ${lease.claimId}`, head: login + ":" + branch, base: "main",
+  const pull = api(`repos/${repository}/pulls`, "POST", { title: `Prove ${lease.claimId}`, head: login + ":" + branch, base: branchName,
     body: `Endash proof for ${lease.claimId}, revision ${lease.revision}.\n\n${prepared.marker}\n` });
   await writeFile(join(folder, "pull.json"), JSON.stringify({ number: pull.number, url: pull.html_url, head: pull.head.sha }) + "\n", { mode: 0o600 });
   return { pullRequest: pull.number, url: pull.html_url, head: pull.head.sha };
@@ -210,7 +213,7 @@ async function execute() {
     const { login } = api("user");
     const { tasks } = await request("tasks", { authenticated: false });
     requireEnvironment(registry.defaultEnvironment,"submission");
-    return { github: login, api: origin(), repository, available: tasks.filter((task) => task.status === "available").length };
+    return { github: login, api: origin(), repository:defaultRepository, available: tasks.filter((task) => task.status === "available").length };
   }
   if (command === "tasks" && args.length === 0) return request("tasks", { authenticated: false });
   if (command === "mine" && args.length === 0) return request("leases");
@@ -231,6 +234,7 @@ async function execute() {
   if (command === "submit" && args.length === 2 && /^\d+$/.test(args[1])) {
     return request("submissions", { body: { leaseId: args[0], pullRequest: Number(args[1]) } });
   }
+  if(command==="repositories" && !args.length)return request("repositories",{authenticated:false});
   if (command === "environments" && !args.length) return registry;
   if (command === "replay" && args.length >= 2 && args.length <= 3) {
     const [claim, revision, candidate] = args;
@@ -260,7 +264,7 @@ async function execute() {
     if (!report.ok) process.exitCode=1;
     return report;
   }
-  throw new Error("Usage: node obm.mjs environments | replay <claim> <revision> [candidate-env] | replay-files <receipt.json> <target.en> <proof.en> | setup | login | logout | tasks | work [task] | send <lease> | run [task] | next | mine | claim <task> | beat <lease> | release <lease> [reason] | check <target.en> <proof.en> | submit <lease> <pr> | status");
+  throw new Error("Usage: node obm.mjs repositories | environments | replay <claim> <revision> [candidate-env] | replay-files <receipt.json> <target.en> <proof.en> | setup | login | logout | tasks | work [task] | send <lease> | run [task] | next | mine | claim <task> | beat <lease> | release <lease> [reason] | check <target.en> <proof.en> | submit <lease> <pr> | status");
 }
 
 execute().then((result) => console.log(JSON.stringify(result, null, 2))).catch((error) => {

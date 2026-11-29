@@ -5,9 +5,10 @@ import { verifierFor } from "../../environments/node.mjs";
 import { originalPackageEnvironment, findEnvironment } from "../../environments/registry.mjs";
 import { join, posix } from "node:path";
 
+const upstream=JSON.parse(await readFile(new URL("../../lab-repository.json",import.meta.url),"utf8"));
 const sha = process.env.GITHUB_SHA;
-if (!/^[a-f0-9]{40}$/.test(sha) || process.env.GITHUB_REPOSITORY_ID !== "1475425185" ||
-    process.env.GITHUB_REPOSITORY !== "hotdocx/one-big-math-proofs" || process.env.GITHUB_REF !== "refs/heads/main" || !process.env.RUNNER_TEMP) {
+if (!/^[a-f0-9]{40}$/.test(sha) || process.env.GITHUB_REPOSITORY_ID !== String(upstream.id) ||
+    process.env.GITHUB_REPOSITORY?.toLowerCase() !== upstream.name || process.env.GITHUB_REF !== "refs/heads/"+upstream.branch || !process.env.RUNNER_TEMP) {
   throw new Error("A reviewed commit of the One Big Math proof repository is required.");
 }
 const directory = join(process.env.RUNNER_TEMP, "one-big-math-manifests-" + sha);
@@ -43,7 +44,7 @@ if (process.argv[2] === "qualify") {
       }
       targets[relative] = statement;
     }
-    const payload = JSON.stringify({ kind: "reviewed-manifest", repository: process.env.GITHUB_REPOSITORY, repositoryId: 1475425185,
+    const payload = JSON.stringify({ kind: "reviewed-manifest", repository: upstream.name, repositoryId: upstream.id,
       commit: sha, environments: [...new Set(manifest.tasks.map(task => task.environmentId ?? originalPackageEnvironment))], manifest, targets });
     if (Buffer.byteLength(payload) > 4_000_000) throw new Error("Split this mission manifest into smaller files.");
     await writeFile(join(directory, String(index).padStart(6, "0") + ".json"), payload, { mode: 0o600 });
@@ -57,7 +58,7 @@ if (process.argv[2] === "qualify") {
     const stamp = String(Date.now());
     const mac = createHmac("sha256", Buffer.from(key, "hex")).update("one-big-math/manifest/v1\n" + stamp + "\n" + body).digest("hex");
     const response = await fetch("https://lastrevision-app.happywater-1696ca45.eastus2.azurecontainerapps.io/api/one-big-math/v1/manifest",
-      { method: "POST", headers: { "content-type": "application/json", "x-obm-timestamp": stamp, "x-obm-signature": mac }, body, signal: AbortSignal.timeout(90_000) });
+      { method: "POST", headers: { "content-type": "application/json", "x-obm-timestamp": stamp, "x-obm-signature": mac, "x-obm-repository-id":String(upstream.id) }, body, signal: AbortSignal.timeout(90_000) });
     if (!response.ok) throw new Error("Mission publication returned HTTP " + response.status);
     const result = await response.json();
     if (result.commit !== sha) throw new Error("Publication acknowledgement did not match the checked commit.");

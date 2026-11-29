@@ -2,7 +2,9 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-const read = name => readFileSync(new URL("./"+name,import.meta.url));
+const basename=decodeURIComponent(new URL(import.meta.url).pathname).split("/").at(-1);
+const prefix=basename.slice(0,-"check.mjs".length);
+const read = name => readFileSync(new URL("./"+prefix+name,import.meta.url));
 const sha = data => createHash("sha256").update(data).digest("hex");
 const config = JSON.parse(read("environment.json"));
 function load(parts, hash) {

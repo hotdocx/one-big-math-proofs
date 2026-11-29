@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { checkedLock, readObject, replayReceipt } from "./node.mjs";
@@ -25,8 +25,9 @@ for (const environment of registry.environments) {
 checkedLock(registry.defaultEnvironment,"submission");
 if (candidate && candidate !== "original") checkedLock(candidate);
 const seen = new Map(); let failed = false;
-for (const file of readdirSync(records).filter(n=>/^snapshot-[a-f0-9]{64}\.json$/.test(n)).sort()) {
-  const source=readFileSync(join(records,file));
+const folders = [records, join(records, "all")].filter(existsSync);
+for (const folder of folders) for (const file of readdirSync(folder).filter(n=>/^snapshot-[a-f0-9]{64}\.json$/.test(n)).sort()) {
+  const source=readFileSync(join(folder,file));
   if (createHash("sha256").update(source).digest("hex")!==file.slice(9,-5)) throw new Error("Snapshot digest mismatch: "+file);
   const snapshot=JSON.parse(source);
   for (const evidence of Object.values(snapshot.catalog.evidence)) {

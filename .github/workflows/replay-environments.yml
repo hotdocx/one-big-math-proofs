@@ -7,7 +7,6 @@ on:
         default: original
         type: string
   push:
-    branches: [main]
     paths: ['environments/**', '.github/workflows/replay-environments.yml']
   schedule:
     - cron: '43 3 * * 1'

@@ -2,8 +2,9 @@ import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 
-const repository = "hotdocx/one-big-math-proofs";
-const repositoryId = 1475425185;
+const upstream=JSON.parse(await readFile(new URL("../../lab-repository.json",import.meta.url),"utf8"));
+const repository=upstream.name,repositoryId=upstream.id,branchName=upstream.branch;
+if(!/^[a-z0-9-]+\/[a-z0-9_.-]+$/.test(repository) || !Number.isSafeInteger(repositoryId) || !branchName)throw new Error("Invalid reviewed repository identity.");
 const lab = "https://lastrevision-app.happywater-1696ca45.eastus2.azurecontainerapps.io/api/one-big-math/v1/github";
 const site = "https://hotdocx.github.io/lab";
 const context = "One Big Math / Endash";
@@ -14,19 +15,19 @@ class ResponseError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-async function json(url, init = {}) {
+async function json(url, init = {}, withHeaders = false) {
   const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20_000) });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new ResponseError(response.status, `${response.status} from ${new URL(url).host}`);
-  return data;
+  return withHeaders ? { data, headers: response.headers } : data;
 }
 
-function github(path, method = "GET", body) {
+function github(path, method = "GET", body, withHeaders = false) {
   return json(`https://api.github.com/repos/${repository}/${path}`, {
     method, headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: "application/vnd.github+json",
       "content-type": "application/json", "x-github-api-version": "2022-11-28" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  }, withHeaders);
 }
 
 function deliver(payload) {
@@ -34,11 +35,11 @@ function deliver(payload) {
   const stamp = String(Date.now());
   const signature = createHmac("sha256", Buffer.from(process.env.OBM_GITHUB_WEBHOOK_SECRET, "hex"))
     .update(`one-big-math/github/v1\n${stamp}\n${content}`).digest("hex");
-  return json(lab, { method: "POST", headers: { "content-type": "application/json", "x-obm-timestamp": stamp, "x-obm-signature": signature }, body: content });
+  return json(lab, { method: "POST", headers: { "content-type": "application/json", "x-obm-timestamp": stamp, "x-obm-signature": signature, "x-obm-repository-id": String(repositoryId) }, body: content });
 }
 
 async function verdict(number, head) {
-  try { return await json(`${lab}?pull=${number}&head=${head}`); }
+  try { return await json(`${lab}?repositoryId=${repositoryId}&pull=${number}&head=${head}`); }
   catch (error) { if (error.status === 404) return null; throw error; }
 }
 
@@ -95,7 +96,7 @@ async function publishVerdict(number, result, target) {
 }
 
 function coordinates(pr, file) {
-  return { repository, repositoryId, pullRequest: pr.number, headSha: pr.head.sha, baseRef: "main", ...file };
+  return { repository, repositoryId, pullRequest: pr.number, headSha: pr.head.sha, baseRef: branchName, ...file };
 }
 
 async function recordMerge(pr, result) {
@@ -106,7 +107,13 @@ async function recordMerge(pr, result) {
 }
 
 async function publishSnapshot() {
-  const response = await fetch(lab.replace(/\/github$/, "/snapshot"), { redirect: "error", signal: AbortSignal.timeout(30_000) });
+  if (!upstream.coordinator) return;
+  await publishEdition("records", false);
+  await publishEdition("records/all", true);
+}
+
+async function publishEdition(folder, allRepositories) {
+  const response = await fetch(lab.replace(/\/github$/, allRepositories ? "/snapshot?repos=all" : "/snapshot"), { redirect: "error", signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`Snapshot service returned ${response.status}`);
   const raw = await response.text();
   const snapshot = JSON.parse(raw);
@@ -116,19 +123,19 @@ async function publishSnapshot() {
   const head = { version: 1, generatedAt: snapshot.generatedAt, cursor: snapshot.activity.cursor, sha256: digest,
     contentDigest: hash(JSON.stringify([snapshot.catalog, snapshot.activity])) };
   for (let attempt = 0; attempt < 3; attempt++) {
-    const base = (await github("git/ref/heads/main")).object.sha;
+    const base = (await github("git/ref/heads/"+encodeURIComponent(branchName))).object.sha;
     try {
-      const file = await github(`contents/records/head.json?ref=${base}`);
+      const file = await github(`contents/${folder}/head.json?ref=${base}`);
       const previous = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
       if (previous.contentDigest === head.contentDigest || previous.cursor > head.cursor || previous.generatedAt > head.generatedAt) return;
     } catch (error) { if (error.status !== 404) throw error; }
     const commit = await github(`git/commits/${base}`);
     const tree = await github("git/trees", "POST", { base_tree: commit.tree.sha, tree: [
-      { path: `records/snapshot-${digest}.json`, mode: "100644", type: "blob", content: raw },
-      { path: "records/head.json", mode: "100644", type: "blob", content: JSON.stringify(head) + "\n" },
+      { path: `${folder}/snapshot-${digest}.json`, mode: "100644", type: "blob", content: raw },
+      { path: `${folder}/head.json`, mode: "100644", type: "blob", content: JSON.stringify(head) + "\n" },
     ] });
     const next = await github("git/commits", "POST", { message: `Publish lab record at cursor ${head.cursor}`, tree: tree.sha, parents: [base] });
-    try { await github("git/refs/heads/main", "PATCH", { sha: next.sha, force: false }); return; }
+    try { await github("git/refs/heads/"+encodeURIComponent(branchName), "PATCH", { sha: next.sha, force: false }); return; }
     catch (error) { if (![409, 422].includes(error.status) || attempt === 2) throw error; }
   }
 }
@@ -136,7 +143,7 @@ async function publishSnapshot() {
 async function handle(number, event, wait) {
   if (!Number.isSafeInteger(number) || number < 1) throw new Error("Invalid pull request number");
   let pr = await github(`pulls/${number}`);
-  if (pr.base.ref !== "main" || pr.base.repo.id !== repositoryId || !sha.test(pr.head.sha)) return;
+  if (pr.base.ref !== branchName || pr.base.repo.id !== repositoryId || !sha.test(pr.head.sha)) return;
   if (event?.pull_request && (event.pull_request.head.sha !== pr.head.sha || event.pull_request.number !== number)) return;
   const head = pr.head.sha;
   let result = await verdict(number, head);
@@ -175,7 +182,8 @@ async function handle(number, event, wait) {
   const target = `${site}/claims/${encodeURIComponent(result.claimId)}?revision=${result.revision}`;
   if (["pending", "checking"].includes(result.status)) {
     await setStatus(head, "pending", "Queued for the hosted Endash checker.", target);
-    for (let attempt = 0; wait && attempt < 18 && ["pending", "checking"].includes(result.status); attempt++) {
+    const shortWait = Math.max(0, Math.min(6, Number(process.env.OBM_PR_POLL_COUNT ?? 3) || 0));
+    for (let attempt = 0; wait && attempt < shortWait && ["pending", "checking"].includes(result.status); attempt++) {
       await delay(12_000);
       result = await verdict(number, head);
       if (!result) throw new Error("Queued submission unavailable");
@@ -192,7 +200,7 @@ async function handle(number, event, wait) {
     return;
   }
   pr = await github(`pulls/${number}`);
-  if (pr.head.sha !== head || pr.base.repo.id !== repositoryId || pr.base.ref !== "main") return;
+  if (pr.head.sha !== head || pr.base.repo.id !== repositoryId || pr.base.ref !== branchName) return;
   if (pr.draft) {
     await setStatus(head, "success", "Endash accepted this draft. Mark it ready to land the proof.", target);
     await publishVerdict(number, result, target);
@@ -201,7 +209,7 @@ async function handle(number, event, wait) {
   }
   if (!pr.merged) {
     if (pr.state !== "open") return;
-    const currentMain = (await github("git/ref/heads/main")).object.sha;
+    const currentMain = (await github("git/ref/heads/"+encodeURIComponent(branchName))).object.sha;
     const checked = await changedProof(pr, currentMain);
     if (!checked || checked.path !== result.path || checked.blobSha !== result.blobSha) throw new Error("The current diff no longer matches the receipt");
     try {
@@ -225,23 +233,21 @@ async function handle(number, event, wait) {
 }
 
 async function main() {
-  if (process.env.GITHUB_REPOSITORY?.toLowerCase() !== repository || !process.env.GITHUB_TOKEN ||
+  if (process.env.GITHUB_REF !== "refs/heads/"+branchName || process.env.GITHUB_REPOSITORY?.toLowerCase() !== repository || !process.env.GITHUB_TOKEN ||
       !/^[0-9a-f]{64}$/.test(process.env.OBM_GITHUB_WEBHOOK_SECRET ?? "")) throw new Error("Missing proof repository configuration");
   const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
   if (process.env.GITHUB_REPOSITORY_ID !== String(repositoryId) || (event.repository && event.repository.id !== repositoryId)) throw new Error("Unexpected repository");
   if (process.env.GITHUB_EVENT_NAME === "pull_request_target") return handle(event.pull_request.number, event, true);
   if (process.env.INPUT_PULL) return handle(Number(process.env.INPUT_PULL), null, true);
-  const outstanding = await json(lab + "?pendingLandings=1");
-  const open = [];
-  for (let page = 1; ; page++) {
-    const rows = await github(`pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page=${page}`);
-    open.push(...rows.map((row) => row.number));
-    if (rows.length < 100) break;
-  }
-  const batch = 20;
-  const offset = open.length ? Math.floor(Date.now() / 900_000) * batch % open.length : 0;
-  const rotate = [...open.slice(offset), ...open.slice(0, offset)].slice(0, batch);
-  const numbers = new Set([...outstanding.pulls.map((row) => row.pullRequest), ...rotate]);
+  const outstanding = await json(lab + "?pendingLandings=1&repositoryId=" + repositoryId);
+  const pagePath = `pulls?state=open&base=${encodeURIComponent(branchName)}&sort=created&direction=asc&per_page=20`;
+  const first = await github(pagePath, "GET", undefined, true);
+  const lastLink = first.headers.get("link")?.match(/<([^>]+)>; rel="last"/)?.[1];
+  const last = lastLink ? Number(new URL(lastLink).searchParams.get("page")) : 1;
+  if (!Number.isSafeInteger(last) || last < 1) throw new Error("Unexpected GitHub pagination.");
+  const page = Math.floor(Date.now() / 300_000) % last + 1;
+  const open = page === 1 ? first.data : await github(pagePath + "&page=" + page);
+  const numbers = new Set([...outstanding.pulls, ...open].map(row => row.pullRequest ?? row.number));
   let failed = false;
   for (const number of numbers) {
     try { await handle(number, null, false); }

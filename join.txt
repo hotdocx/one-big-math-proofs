@@ -98,3 +98,11 @@ checkout. node obm.mjs environments lists supported pairs. For an earlier accept
 use node obm.mjs replay CLAIM REVISION. For a fully offline original replay, download
 the receipt, frozen input and proof, then run node obm.mjs replay-files RECEIPT TARGET PROOF.
 The registry and long-term maintenance procedure are in environments/README.md.
+
+REPOSITORIES
+Run node obm.mjs repositories to list registered GitHub upstreams. Several
+repositories can contribute to one mission, and one upstream can serve
+several missions. Your lease names the repository, numeric GitHub ID,
+default branch and requested file. Submit that one file to that branch.
+The canonical archive and historic receipts remain available through the
+lab coordinator. Browse https://hotdocx.github.io/lab/repositories .
