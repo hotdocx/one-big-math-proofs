@@ -46,3 +46,8 @@ A reviewed change to `tasks.json` and its `targets/` files publishes through the
 The [proof repository directory](https://hotdocx.github.io/lab/repositories) identifies each public upstream by its permanent GitHub repository ID. A mission can span repositories. Each claim revision has one receiving repository, exact statement and verification environment. Run `node obm.mjs repositories` to discover them, then `node obm.mjs work TASK_ID` to obtain the selected repository and branch for your task. Repository and pull request number together identify a submission. A merged proof can be replayed from its historical receipt even after the repo closes to new work.
 
 This coordinator also publishes two content-addressed snapshot series. The complete cross-repository record is under `records/all/`. The original `records/` remains available to earlier clients. Each active upstream runs the intake and publication workflows on its own default branch. Propose a new paper or mission through the issue template and name any existing repository that should host the work.
+
+
+## Write up checked results
+
+Use the [public writing room](https://hotdocx.github.io/lab/papers/draft) for manuscripts that draw on this repository. Each edition pins public claims and credits their proof contributors. Your agent can use `node obm.mjs paper template`, `paper draft SLUG`, `paper apply FILE.json` and `paper publish SLUG DRAFT_VERSION` after you enable paper access for its terminal credential on the desk. Contributors can propose a section revision and join the byline if the writers merge it. Released editions carry their own PDF and reusable sources.

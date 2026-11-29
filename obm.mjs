@@ -44,7 +44,7 @@ async function request(path, { body, authenticated = true, pairedToken } = {}) {
   if (authenticated && !/^obm_[A-Za-z0-9_-]{43}$/.test(token ?? "")) throw new Error("Run node obm.mjs login, or set OBM_TOKEN to a desk credential.");
   if (["catalog", "snapshot", "claim", "activity", "tasks", "leases"].includes(path.split("?")[0])) path += (path.includes("?") ? "&" : "?") + "repos=all";
   const response = await fetch(`${origin()}/api/one-big-math/v1/${path}`, {
-    method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(30_000),
+    method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(path==="paper-work" && body?.action==="publish" ? 180_000 : 30_000),
     headers: { ...(body ? { "content-type": "application/json" } : {}), ...(authenticated ? { authorization: `Bearer ${token}` } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
@@ -235,6 +235,24 @@ async function execute() {
     return request("submissions", { body: { leaseId: args[0], pullRequest: Number(args[1]) } });
   }
   if(command==="repositories" && !args.length)return request("repositories",{authenticated:false});
+  if (command === "paper") {
+    const [op, value, version] = args;
+    if (op === "list") return request("paper-work" + (value ? "?after=" + encodeURIComponent(value) : ""), {authenticated:false});
+    if (op === "read" && value) return request("publication?slug=" + encodeURIComponent(value) + (version ? "&revision=" + encodeURIComponent(version) : ""), {authenticated:false});
+    if (op === "draft" && value) return request("paper-work?slug=" + encodeURIComponent(value), {authenticated:false});
+    if (op === "template") return {action:"create",requestId:crypto.randomUUID(),mission:value ?? "walking-end",byline:"Your public byline",
+      manuscript:{kind:"note",title:"Title of the note",summary:"State what this note establishes.",sections:[{title:"The result",body:"Explain the checked statement here.",state:"writing"}],
+        claims:[],references:[],priorWork:"",releaseNote:"First edition."}};
+    if (op === "apply" && value && args.length===2) {
+      const buf=await readFile(resolve(value));
+      if (buf.length>400000) throw new Error("Paper actions are limited to 400 KB.");
+      const body=JSON.parse(buf.toString("utf8"));
+      if (!["create","save","suggest","decide","publish"].includes(body.action)) throw new Error("Choose a public paper action.");
+      return request("paper-work",{body});
+    }
+    if (op === "publish" && value && /^[1-9]\d*$/.test(version??"")) return request("paper-work",{body:{action:"publish",slug:value,version:Number(version)}});
+    throw new Error("Use paper list, paper read SLUG [EDITION], paper draft SLUG, paper template [MISSION], paper apply FILE.json or paper publish SLUG DRAFT_VERSION.");
+  }
   if (command === "environments" && !args.length) return registry;
   if (command === "replay" && args.length >= 2 && args.length <= 3) {
     const [claim, revision, candidate] = args;

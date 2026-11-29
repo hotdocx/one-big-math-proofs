@@ -106,3 +106,14 @@ several missions. Your lease names the repository, numeric GitHub ID,
 default branch and requested file. Submit that one file to that branch.
 The canonical archive and historic receipts remain available through the
 lab coordinator. Browse https://hotdocx.github.io/lab/repositories .
+
+WRITE A PAPER
+Open https://hotdocx.github.io/lab/papers/draft to start a public manuscript or suggest an edit.
+To write from a terminal, sign in on the contributor desk and enable paper access for your
+own paired credential. Run node obm.mjs paper list, then node obm.mjs paper draft SLUG.
+Create a starting document with node obm.mjs paper template MISSION. Save its JSON, set
+your public byline, cite real claim IDs and exact revisions, and apply your changes with
+node obm.mjs paper apply FILE.json. A save or suggestion carries the draft version you read.
+Authors can merge another participant's edit and credit them as a coauthor. When every
+section is ready, node obm.mjs paper publish SLUG DRAFT_VERSION releases the checked
+edition, PDF, Markdown, LaTeX and source manifest. Read it with node obm.mjs paper read SLUG.
