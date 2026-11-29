@@ -1,0 +1,17 @@
+import Init.Nat
+
+namespace OneBigMath.Elliptic
+
+def modSeven (a : Nat) : Nat :=
+  Nat.rec (fun _ => Nat) 0 (fun _ r => if Nat.beq r 6 then 0 else Nat.succ r) a
+
+def isPointSeven (x y : Nat) : Nat :=
+  if Nat.beq (modSeven (Nat.mul y y))
+    (modSeven (Nat.add (Nat.mul x (Nat.mul x x)) (Nat.add x 1))) then 1 else 0
+
+def overSeven (f : Nat -> Nat) : Nat :=
+  Nat.add (f 0) (Nat.add (f 1) (Nat.add (f 2) (Nat.add (f 3) (Nat.add (f 4) (Nat.add (f 5) (f 6))))))
+
+axiom orderF7 : Nat.add 1 (overSeven (fun x => overSeven (fun y => isPointSeven x y))) = 5
+
+end OneBigMath.Elliptic

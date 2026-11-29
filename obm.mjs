@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 import { execFile, execFileSync } from "node:child_process";
 import { dirname, resolve, join } from "node:path";
@@ -11,6 +11,10 @@ import { setTimeout as delay } from "node:timers/promises";
 const [command, ...args] = process.argv.slice(2);
 const repository = "hotdocx/one-big-math-proofs";
 const production = "https://lastrevision-app.happywater-1696ca45.eastus2.azurecontainerapps.io";
+
+const environments = new URL(existsSync(new URL("./environments/registry.json",import.meta.url)) ? "./environments/" : "../proof-repository/environments/",import.meta.url);
+const { registry, originalPackageEnvironment, requireEnvironment } = await import(new URL("registry.mjs",environments));
+const { verifierFor, replayReceipt } = await import(new URL("node.mjs",environments));
 
 function origin() {
   const url = new URL(process.env.OBM_API_BASE || production);
@@ -104,14 +108,14 @@ async function materialize(lease) {
   if (await realpath(target) !== target || await realpath(proof) !== proof || digest(await readFile(target, "utf8")) !== lease.statementSha256) {
     throw new Error("The local target or proof path has changed. Inspect the lease directory.");
   }
-  return { ...lease, targetFile: target, proofFile: proof };
+  const environmentId = lease.environmentId ?? originalPackageEnvironment;
+  requireEnvironment(environmentId, "submission");
+  await writeFile(join(folder,"environment.json"),JSON.stringify({environmentId,statementSha256:lease.statementSha256})+"\n",{mode:0o600});
+  return { ...lease, environmentId, targetFile: target, proofFile: proof };
 }
 
-async function compare(statement, proof) {
-  const require = createRequire(import.meta.url);
-  const { createVerifier } = await import("@hotdocx/endash-kernel");
-  const library = await readFile(require.resolve("@hotdocx/endash-stdlib/walking-end.json"), "utf8");
-  return createVerifier(library)(statement, proof);
+function compare(statement, proof, environmentId = originalPackageEnvironment) {
+  return verifierFor(environmentId, "submission")(statement, proof);
 }
 
 async function send(leaseId) {
@@ -122,7 +126,7 @@ async function send(leaseId) {
   const { proofFile } = await materialize(lease);
   if ((await stat(proofFile)).size > 65_536) throw new Error("A proof file may contain up to 65,536 bytes.");
   const proof = await readFile(proofFile, "utf8");
-  const checked = await compare(lease.statement, proof);
+  const checked = await compare(lease.statement, proof, lease.environmentId);
   if (!checked.ok) { process.exitCode = 1; return checked; }
   const { login } = api("user");
   const prepared = await request("submissions", { body: { action: "prepare", leaseId, githubLogin: login } });
@@ -185,7 +189,7 @@ async function runAgent(taskId) {
     try { await child; } catch { throw new Error(`Codex did not complete its proof. Your lease is ${work.leaseId}.`); }
     if ((await stat(output)).size > 65_536) throw new Error("The generated proof was too large.");
     const candidate = (await readFile(output, "utf8")).trim().replace(/^\x60\x60\x60[^\n]*\n|\n\x60\x60\x60$/, "") + "\n";
-    const report = await compare(work.statement, candidate);
+    const report = await compare(work.statement, candidate, work.environmentId);
     if (!report.ok) {
       await writeFile(join(taskFolder(work.leaseId), "model-draft.en"), candidate, { mode: 0o600 });
       return { submitted: false, leaseId: work.leaseId, diagnostics: report.violations };
@@ -205,9 +209,7 @@ async function execute() {
   if (command === "setup" && args.length === 0) {
     const { login } = api("user");
     const { tasks } = await request("tasks", { authenticated: false });
-    const require = createRequire(import.meta.url);
-    require.resolve("@hotdocx/endash-kernel");
-    require.resolve("@hotdocx/endash-stdlib/walking-end.json");
+    requireEnvironment(registry.defaultEnvironment,"submission");
     return { github: login, api: origin(), repository, available: tasks.filter((task) => task.status === "available").length };
   }
   if (command === "tasks" && args.length === 0) return request("tasks", { authenticated: false });
@@ -229,13 +231,36 @@ async function execute() {
   if (command === "submit" && args.length === 2 && /^\d+$/.test(args[1])) {
     return request("submissions", { body: { leaseId: args[0], pullRequest: Number(args[1]) } });
   }
-  if (command === "check" && args.length === 2) {
+  if (command === "environments" && !args.length) return registry;
+  if (command === "replay" && args.length >= 2 && args.length <= 3) {
+    const [claim, revision, candidate] = args;
+    if (!/^[a-z0-9-]+$/.test(claim) || !/^[1-9]\d*$/.test(revision)) throw new Error("Supply a claim ID and exact revision.");
+    const record = await request("claim?id="+claim+"&revision="+revision,{authenticated:false});
+    if (!record.evidence) throw new Error("No accepted receipt for the requested revision.");
+    const verdict = replayReceipt(record.evidence,candidate);
+    if (!verdict.ok) process.exitCode=1;
+    return verdict;
+  }
+  if (command === "replay-files" && args.length === 3) {
+    const [document,statement,proof] = await Promise.all(args.map(path=>readFile(path,"utf8")));
+    const verdict=replayReceipt({receipt:JSON.parse(document),statement,proof});
+    if (!verdict.ok) process.exitCode=1;
+    return verdict;
+  }
+  if (command === "check" && (args.length===2 || (args.length===4 && args[2]==="--environment"))) {
     const [statement, candidate] = await Promise.all([readFile(args[0], "utf8"), readFile(args[1], "utf8")]);
-    const report = await compare(statement, candidate);
-    if (!report.ok) process.exitCode = 1;
+    let id=args[3];
+    const adjacent=join(dirname(resolve(args[0])),"environment.json");
+    if (!id && existsSync(adjacent)) {
+      const pin=JSON.parse(await readFile(adjacent,"utf8"));
+      if (pin.statementSha256!==digest(statement)) throw new Error("The adjacent environment record belongs to another target.");
+      id=pin.environmentId;
+    }
+    const report=compare(statement,candidate,id);
+    if (!report.ok) process.exitCode=1;
     return report;
   }
-  throw new Error("Usage: node obm.mjs setup | login | logout | tasks | work [task] | send <lease> | run [task] | next | mine | claim <task> | beat <lease> | release <lease> [reason] | check <target.en> <proof.en> | submit <lease> <pr> | status");
+  throw new Error("Usage: node obm.mjs environments | replay <claim> <revision> [candidate-env] | replay-files <receipt.json> <target.en> <proof.en> | setup | login | logout | tasks | work [task] | send <lease> | run [task] | next | mine | claim <task> | beat <lease> | release <lease> [reason] | check <target.en> <proof.en> | submit <lease> <pr> | status");
 }
 
 execute().then((result) => console.log(JSON.stringify(result, null, 2))).catch((error) => {

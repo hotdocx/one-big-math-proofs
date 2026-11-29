@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { verifierFor } from "../../environments/node.mjs";
+import { originalPackageEnvironment, findEnvironment } from "../../environments/registry.mjs";
 import { join, posix } from "node:path";
 
 const sha = process.env.GITHUB_SHA;
@@ -20,9 +21,7 @@ const ordinary = (path, max) => {
 };
 const id = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 if (process.argv[2] === "qualify") {
-  const { createVerifier } = await import("@hotdocx/endash-kernel");
-  const require = createRequire(import.meta.url);
-  const compare = createVerifier(await readFile(require.resolve("@hotdocx/endash-stdlib/walking-end.json"), "utf8"));
+  const verifiers = new Map();
   const paths = git("ls-tree", "--name-only", "-r", sha, "--", "tasks.json", "missions").toString("utf8").split("\n")
     .filter(path => path === "tasks.json" || /^missions\/[a-z0-9-]+\/tasks\.json$/.test(path)).sort((a,b) => (a === "tasks.json" ? -1 : b === "tasks.json" ? 1 : a.localeCompare(b)));
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -34,13 +33,18 @@ if (process.argv[2] === "qualify") {
       if (!id.test(task.mission) || !id.test(task.file)) throw new Error("Invalid target path.");
       const relative = task.mission + "/" + task.file + ".en";
       const statement = ordinary(posix.join(posix.dirname(path), "targets", relative), 65_536);
-      const result = compare(statement, statement);
-      if (result.ok || result.targetTheoremsVerified.length || result.violations.length !== 1 ||
-          result.violations[0].code !== "AXIOM_TAINTED" || result.violations[0].declName !== task.declaration) throw new Error("Frozen target failed qualification: " + task.id);
+      const environment = findEnvironment(task.environmentId ?? originalPackageEnvironment);
+      if (!environment) throw new Error("Unknown task environment: " + task.id);
+      if (environment.status === "active") {
+        if (!verifiers.has(environment.id)) verifiers.set(environment.id, verifierFor(environment.id, "submission"));
+        const result = verifiers.get(environment.id)(statement, statement);
+        if (result.ok || result.targetTheoremsVerified.length || result.violations.length !== 1 ||
+            result.violations[0].code !== "AXIOM_TAINTED" || result.violations[0].declName !== task.declaration) throw new Error("Frozen target failed qualification: " + task.id);
+      }
       targets[relative] = statement;
     }
     const payload = JSON.stringify({ kind: "reviewed-manifest", repository: process.env.GITHUB_REPOSITORY, repositoryId: 1475425185,
-      commit: sha, kernel: "0.1.0-preview.0", library: "0.1.0-preview.0", manifest, targets });
+      commit: sha, environments: [...new Set(manifest.tasks.map(task => task.environmentId ?? originalPackageEnvironment))], manifest, targets });
     if (Buffer.byteLength(payload) > 4_000_000) throw new Error("Split this mission manifest into smaller files.");
     await writeFile(join(directory, String(index).padStart(6, "0") + ".json"), payload, { mode: 0o600 });
     console.log("Qualified", path, manifest.tasks.length, "targets");

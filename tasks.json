@@ -48,6 +48,15 @@
       "formalStatement": "1 + Σ x=0…4, Σ y=0…4 [y² ≡ x³ + x + 1 mod 5] = 9",
       "declaration": "OneBigMath.Elliptic.orderF5", "file": "curve-order-f5",
       "difficulty": "introductory", "points": 1
+    },
+    {
+      "mission": "finite-field-point-certificates", "program": "enumeration", "id": "curve-order-f7",
+      "title": "The curve over seven elements has five points",
+      "summary": "Count all 49 affine pairs for y² = x³ + x + 1 modulo seven and add the point at infinity.",
+      "formalStatement": "1 + Σ x=0…6, Σ y=0…6 [y² ≡ x³ + x + 1 mod 7] = 5",
+      "declaration": "OneBigMath.Elliptic.orderF7", "file": "curve-order-f7",
+      "environmentId": "env-348ca69bd267885a4ca7c81e651a16adbdda8c2f3e717ade476a1265ee1760d5",
+      "difficulty": "introductory", "points": 1
     }
   ]
 }

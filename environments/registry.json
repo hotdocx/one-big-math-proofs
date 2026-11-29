@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "defaultEnvironment": "env-c8e1b1154b6fbdc67de1ddf458d80e3aa507f59f568798dc419713a0607965ca",
+  "environments": [
+    {
+      "id": "env-a71e424c21666fb32e038582027027f0660b621507e6b940ec0b6abe0f9564a9",
+      "label": "Original experimental CLI",
+      "status": "archived",
+      "lock": {
+        "schema": 1,
+        "kind": "legacy-cli",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "endash-cli",
+          "version": "0.1.0-exp.0",
+          "node": "24c7421232bae081ccf0586b84d4d739a2d2be11532255ed824d5bde0f291c88"
+        },
+        "stdlib": {
+          "name": "endash-stdlib-snapshot",
+          "version": "0.1.0-exp.0",
+          "bundle": "original-core",
+          "file": "stdlib-core-snapshot.json",
+          "sha256": "2351435db2c87ceae575126f6a9ec216846ec0e8e5215eb6a423fc7efa5c2a37",
+          "format": "original-cli"
+        }
+      }
+    },
+    {
+      "id": "env-c8e1b1154b6fbdc67de1ddf458d80e3aa507f59f568798dc419713a0607965ca",
+      "label": "walking-end · 0.1.0-preview.0 / 0.1.0-preview.0",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.0-preview.0",
+          "tarball": "d9278e456b1366a45eb739b5fcac41a4ca7e23ae612bfddd2a60bc4093a9a8ef",
+          "integrity": "sha512-9sWtcKnO+AT1r1hlkQ0TtSHMkuWNaL/wJWEqbW0y9sTh8IK3lN1F1SbcACitNNQVz0JzS+3pClqRFG4ZnOV8RA==",
+          "node": "26dd1ef6493c7bb04324002c05821a80080bf7bc9175112f971e7afccf0d3c76",
+          "browser": "efec1c3534eede1abb03459c88102c7326fc32b32734acfe3d4430daa98671a7"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.0-preview.0",
+          "tarball": "8baff71499e7693ab1bbccb0f7a0ec68f634c729c14d124d8b6fd296a1f30ee4",
+          "integrity": "sha512-6FDlA202P9zQWWWPZwAxVtpyfjC12qc2REtiFcgtyjO3DZMWgX1ixTSOv1qGMFUOeUq39BEs/Be1UQeqnVsG1w==",
+          "bundle": "walking-end",
+          "file": "walking-end.json",
+          "sha256": "4c536cf5119a3cde9f5749887bbf6b15f67709b90886514f445ed03ca9e13a67",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat",
+            "HoTT.Circle"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-348ca69bd267885a4ca7c81e651a16adbdda8c2f3e717ade476a1265ee1760d5",
+      "label": "arithmetic · 0.1.0-preview.0 / 0.1.0-preview.1",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.0-preview.0",
+          "tarball": "d9278e456b1366a45eb739b5fcac41a4ca7e23ae612bfddd2a60bc4093a9a8ef",
+          "integrity": "sha512-9sWtcKnO+AT1r1hlkQ0TtSHMkuWNaL/wJWEqbW0y9sTh8IK3lN1F1SbcACitNNQVz0JzS+3pClqRFG4ZnOV8RA==",
+          "node": "26dd1ef6493c7bb04324002c05821a80080bf7bc9175112f971e7afccf0d3c76",
+          "browser": "efec1c3534eede1abb03459c88102c7326fc32b32734acfe3d4430daa98671a7"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.0-preview.1",
+          "tarball": "8ea24e5f46e15e7ec82c8dda3c34d62908db4fe8e2c83cad02c9c299d2953032",
+          "integrity": "sha512-7a0PchIObtlhZtF3k0srtzE7eYvG9WPEooTrBxI7BAzssSSULAmaBZYIugb9D+rNID8XFN6+ECsmYZqnqj/gbA==",
+          "bundle": "arithmetic",
+          "file": "arithmetic.json",
+          "sha256": "6f6413fff1e9a7a08c9ec6caec325970f97b44a7805b3f8abfc92667a0b14864",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat"
+          ]
+        }
+      }
+    }
+  ]
+}

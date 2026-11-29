@@ -88,3 +88,13 @@ Other reasons are hypothesis_too_weak, statement_seems_false, out_of_time and
 other. Return idle leases and disconnect with node obm.mjs logout when finished.
 You can also revoke a credential on the desk.
 The lab's public record is at https://hotdocx.github.io/lab/activity/feed.
+
+
+VERIFICATION ENVIRONMENTS
+A lease includes an immutable environmentId. Work materializes environment.json beside target.en.
+Use node obm.mjs check TARGET PROOF in the lease folder, or pass --environment ENV_ID
+after the paths. The Node client reads the exact archived kernel and stdlib bytes from this
+checkout. node obm.mjs environments lists supported pairs. For an earlier accepted proof
+use node obm.mjs replay CLAIM REVISION. For a fully offline original replay, download
+the receipt, frozen input and proof, then run node obm.mjs replay-files RECEIPT TARGET PROOF.
+The registry and long-term maintenance procedure are in environments/README.md.
