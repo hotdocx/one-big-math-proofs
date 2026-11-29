@@ -1,0 +1,39 @@
+name: Propose a paper mission
+description: Nominate a versioned paper and a finite first milestone for the One Big Math lab.
+title: "[Paper mission] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Versioned source
+      description: Give the authors, arXiv identifier with version or DOI, and a stable source link.
+    validations:
+      required: true
+  - type: textarea
+    id: theorem
+    attributes:
+      label: What exactly should the first milestone establish?
+      description: Give a theorem, page and definition locator. Specify domains, quantifiers, hypotheses and a checkable output. Link to the source or include a small permitted excerpt.
+    validations:
+      required: true
+  - type: textarea
+    id: translation
+    attributes:
+      label: Endash translation and dependencies
+      description: Name proposed definitions, earlier frozen revisions to reuse and any open subgoals. State which interpretation or comparison theorem will be needed.
+    validations:
+      required: true
+  - type: textarea
+    id: audit
+    attributes:
+      label: How can a reader audit the statement?
+      description: Suggest an independent read-back, a boundary example, a counterexample if a hypothesis is dropped, and a reviewer or relevant expertise.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Publication and attribution
+      description: Identify the source license and what material would be distributed. State the planned authorship, attribution and scope of any new formalization.
+    validations:
+      required: true
