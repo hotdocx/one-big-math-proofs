@@ -239,6 +239,7 @@ async function execute() {
     const [op, value, version] = args;
     if (op === "list") return request("paper-work" + (value ? "?after=" + encodeURIComponent(value) : ""), {authenticated:false});
     if (op === "read" && value) return request("publication?slug=" + encodeURIComponent(value) + (version ? "&revision=" + encodeURIComponent(version) : ""), {authenticated:false});
+    if (op === "audit" && value) return request("paper-work?packet=1&slug="+encodeURIComponent(value)+(version?"&version="+encodeURIComponent(version):""),{authenticated:false});
     if (op === "draft" && value) return request("paper-work?slug=" + encodeURIComponent(value), {authenticated:false});
     if (op === "template") return {action:"create",requestId:crypto.randomUUID(),mission:value ?? "walking-end",byline:"Your public byline",
       manuscript:{kind:"note",title:"Title of the note",summary:"State what this note establishes.",sections:[{title:"The result",body:"Explain the checked statement here.",state:"writing"}],
@@ -247,11 +248,11 @@ async function execute() {
       const buf=await readFile(resolve(value));
       if (buf.length>400000) throw new Error("Paper actions are limited to 400 KB.");
       const body=JSON.parse(buf.toString("utf8"));
-      if (!["create","save","suggest","decide","publish"].includes(body.action)) throw new Error("Choose a public paper action.");
+      if (!["create","save","suggest","decide","publish","audit"].includes(body.action)) throw new Error("Choose a public paper action.");
       return request("paper-work",{body});
     }
     if (op === "publish" && value && /^[1-9]\d*$/.test(version??"")) return request("paper-work",{body:{action:"publish",slug:value,version:Number(version)}});
-    throw new Error("Use paper list, paper read SLUG [EDITION], paper draft SLUG, paper template [MISSION], paper apply FILE.json or paper publish SLUG DRAFT_VERSION.");
+    throw new Error("Use paper list, paper read SLUG [EDITION], paper draft SLUG, paper audit SLUG [VERSION], paper template [MISSION], paper apply FILE.json or paper publish SLUG DRAFT_VERSION.");
   }
   if (command === "environments" && !args.length) return registry;
   if (command === "replay" && args.length >= 2 && args.length <= 3) {
