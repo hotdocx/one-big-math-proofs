@@ -1,0 +1,8 @@
+import HoTT.Circle
+
+namespace OneBigMath.Demo
+
+theorem fourLoops :
+  WalkingEnd.encode (((WalkingEnd.loop ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) ∘ WalkingEnd.loop) = 4 := rfl
+
+end OneBigMath.Demo
