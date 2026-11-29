@@ -1,0 +1,8 @@
+import HoTT.Circle
+
+namespace OneBigMath.Demo
+
+axiom comparisonSquare (p : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) :
+  Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (WalkingEnd.encode p)
+
+end OneBigMath.Demo

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "activate": ["computational-riemann-hypothesis"],
+  "tasks": [
+    {
+      "mission": "computational-riemann-hypothesis", "program": "arithmetic-and-examples", "id": "rh-finite-euler-product",
+      "title": "The Euler factors at 2 and 3 give 3/2 at s = 2",
+      "summary": "Clear the denominators in (4/3) × (9/8) = 3/2. This is a finite Euler-product check at a single input.",
+      "formalStatement": "(4 × 9) × 2 = 3 × ((4 − 1) × (9 − 1))",
+      "declaration": "OneBigMath.RH.finiteEulerProduct", "file": "finite-euler-product",
+      "difficulty": "introductory", "points": 1
+    },
+    {
+      "mission": "computational-riemann-hypothesis", "program": "arithmetic-and-examples", "id": "rh-window-extension",
+      "title": "Extending an arithmetic search window preserves its lower bound",
+      "summary": "For natural numbers a and b, show a ≤ a + b by induction. This is an arithmetic prerequisite used in the constructive dyadic-window work.",
+      "formalStatement": "For b a : Nat, Nat.leProp a (Nat.add a b)",
+      "declaration": "OneBigMath.RH.windowExtension", "file": "window-extension",
+      "difficulty": "intermediate", "points": 2
+    },
+    {
+      "mission": "walking-end", "program": "group-completion", "id": "walking-end-comparison-square",
+      "title": "The directed and group-completed encodings agree",
+      "summary": "Check the comparison on every endomorphism of the base object. Its circle encoding is the integer image of its natural-number encoding.",
+      "formalStatement": "For p : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base), Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (WalkingEnd.encode p)",
+      "declaration": "OneBigMath.Demo.comparisonSquare", "file": "comparison-square",
+      "difficulty": "intermediate", "points": 2, "prerequisites": ["walking-end-generator", "walking-end-endomorphisms"]
+    },
+    {
+      "mission": "walking-end", "program": "group-completion", "id": "walking-end-circle-inverse",
+      "title": "The circle loop has an inverse after group completion",
+      "summary": "Contrast the directed generator in WalkingEnd with the invertible loop in the path category of the circle.",
+      "formalStatement": "IsIso (Path Circle) Circle.base Circle.base Circle.loop",
+      "declaration": "OneBigMath.Demo.circleInverse", "file": "circle-inverse",
+      "difficulty": "introductory", "points": 1, "prerequisites": ["walking-end-generator"]
+    }
+  ]
+}

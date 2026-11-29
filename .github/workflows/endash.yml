@@ -1,0 +1,35 @@
+name: Endash proof intake
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review, closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pull:
+        description: Pull request number to reconcile (blank selects outstanding work)
+        type: string
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  process:
+    if: github.repository_id == '1475425185' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # Only trusted base code runs with the repository token. A proof is read as blob data.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Deliver the candidate and publish its exact verdict
+        run: node .github/scripts/endash.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OBM_GITHUB_WEBHOOK_SECRET: ${{ secrets.OBM_GITHUB_WEBHOOK_SECRET }}
+          INPUT_PULL: ${{ inputs.pull }}

@@ -1,0 +1,8 @@
+import Init.Nat
+
+namespace OneBigMath.RH
+
+axiom finiteEulerProduct :
+  Nat.mul (Nat.mul 4 9) 2 = Nat.mul 3 (Nat.mul (Nat.sub 4 1) (Nat.sub 9 1))
+
+end OneBigMath.RH

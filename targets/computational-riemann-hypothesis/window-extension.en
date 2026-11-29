@@ -1,0 +1,7 @@
+import Init.Nat
+
+namespace OneBigMath.RH
+
+axiom windowExtension (b a : Nat) : Nat.leProp a (Nat.add a b)
+
+end OneBigMath.RH

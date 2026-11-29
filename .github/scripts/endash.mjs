@@ -1,0 +1,243 @@
+import { createHash, createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+
+const repository = "hotdocx/one-big-math-proofs";
+const repositoryId = 1475425185;
+const lab = "https://lastrevision-app.happywater-1696ca45.eastus2.azurecontainerapps.io/api/one-big-math/v1/github";
+const site = "https://hotdocx.github.io/lab";
+const context = "One Big Math / Endash";
+const sha = /^[a-f0-9]{40}$/;
+const filePath = /^proofs\/[a-z0-9-]+\/[a-z0-9-]+\.en$/;
+
+class ResponseError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+async function json(url, init = {}) {
+  const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20_000) });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ResponseError(response.status, `${response.status} from ${new URL(url).host}`);
+  return data;
+}
+
+function github(path, method = "GET", body) {
+  return json(`https://api.github.com/repos/${repository}/${path}`, {
+    method, headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: "application/vnd.github+json",
+      "content-type": "application/json", "x-github-api-version": "2022-11-28" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+function deliver(payload) {
+  const content = JSON.stringify(payload);
+  const stamp = String(Date.now());
+  const signature = createHmac("sha256", Buffer.from(process.env.OBM_GITHUB_WEBHOOK_SECRET, "hex"))
+    .update(`one-big-math/github/v1\n${stamp}\n${content}`).digest("hex");
+  return json(lab, { method: "POST", headers: { "content-type": "application/json", "x-obm-timestamp": stamp, "x-obm-signature": signature }, body: content });
+}
+
+async function verdict(number, head) {
+  try { return await json(`${lab}?pull=${number}&head=${head}`); }
+  catch (error) { if (error.status === 404) return null; throw error; }
+}
+
+async function regularBlob(commit, path) {
+  if (!sha.test(commit) || !filePath.test(path)) throw new Error("Unsupported proof coordinates");
+  let tree = (await github(`git/commits/${commit}`)).tree.sha;
+  const segments = path.split("/");
+  for (const [index, name] of segments.entries()) {
+    if (!sha.test(tree)) throw new Error("Invalid Git tree");
+    const directory = await github(`git/trees/${tree}`);
+    const entry = directory.tree.find((item) => item.path === name);
+    if (index === segments.length - 1) {
+      if (entry?.type !== "blob" || entry.mode !== "100644" || !sha.test(entry.sha) || entry.size < 1 || entry.size > 65_536) return null;
+      return entry.sha;
+    }
+    if (entry?.type !== "tree" || entry.mode !== "040000") return null;
+    tree = entry.sha;
+  }
+}
+
+async function changedProof(pr) {
+  if (pr.changed_files !== 1 || pr.draft || !pr.head.repo || !sha.test(pr.base.sha) || !sha.test(pr.head.sha)) return null;
+  const comparison = await github(`compare/${pr.base.sha}...${pr.head.sha}?per_page=1`);
+  const [change] = comparison.files ?? [];
+  if (comparison.files?.length !== 1 || change?.status !== "added" || !filePath.test(change.filename) ||
+      !sha.test(change.sha) || await regularBlob(pr.head.sha, change.filename) !== change.sha) return null;
+  return { path: change.filename, blobSha: change.sha };
+}
+
+async function setStatus(head, state, description, targetUrl) {
+  const combined = await github(`commits/${head}/status?per_page=100`);
+  const prior = combined.statuses.find((entry) => entry.context === context);
+  if (prior?.state === state && prior.description === description && prior.target_url === targetUrl) return;
+  await github(`statuses/${head}`, "POST", { state, description, context, target_url: targetUrl });
+}
+
+async function publishVerdict(number, result, target) {
+  const marker = "<!-- one-big-math:endash-verdict -->";
+  const state = result.status === "accepted" ? "ACCEPTED" : result.status === "rejected" ? "REJECTED" : "CHECKER FAULT";
+  const detail = result.status === "accepted" ? `Receipt \`${result.receiptId}\`.` : `Checker code \`${result.code ?? "UNAVAILABLE"}\`.`;
+  const body = `${marker}\n**Endash ${state}** at \`${result.headSha}\`. ${detail} [Open the lab record](${target}).`;
+  const current = await github(`pulls/${number}`);
+  if (current.head.sha !== result.headSha) return;
+  for (let page = 1; ; page++) {
+    const comments = await github(`issues/${number}/comments?per_page=100&page=${page}`);
+    const existing = comments.find((c) => c.user.id === 41898282 && c.body.startsWith(marker));
+    if (existing) {
+      if (existing.body !== body) await github(`issues/comments/${existing.id}`, "PATCH", { body });
+      return;
+    }
+    if (comments.length < 100) break;
+  }
+  await github(`issues/${number}/comments`, "POST", { body });
+}
+
+function coordinates(pr, file) {
+  return { repository, repositoryId, pullRequest: pr.number, headSha: pr.head.sha, baseRef: "main", ...file };
+}
+
+async function recordMerge(pr, result) {
+  if (!pr.merged || !sha.test(pr.merge_commit_sha) || pr.head.sha !== result.headSha || pr.number !== result.pullRequest ||
+      await regularBlob(pr.merge_commit_sha, result.path) !== result.blobSha) throw new Error("Merged Git blob and accepted receipt disagree");
+  return deliver({ kind: "landed", ...coordinates(pr, { path: result.path, blobSha: result.blobSha }),
+    mergeCommit: pr.merge_commit_sha, mergedAt: pr.merged_at });
+}
+
+async function publishSnapshot() {
+  const response = await fetch(lab.replace(/\/github$/, "/snapshot"), { redirect: "error", signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`Snapshot service returned ${response.status}`);
+  const raw = await response.text();
+  const snapshot = JSON.parse(raw);
+  if (snapshot.version !== 1 || !snapshot.catalog?.missions?.length || !Number.isSafeInteger(snapshot.activity?.cursor)) throw new Error("Invalid lab snapshot");
+  const hash = (data) => createHash("sha256").update(data).digest("hex");
+  const digest = hash(raw);
+  const head = { version: 1, generatedAt: snapshot.generatedAt, cursor: snapshot.activity.cursor, sha256: digest,
+    contentDigest: hash(JSON.stringify([snapshot.catalog, snapshot.activity])) };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const base = (await github("git/ref/heads/main")).object.sha;
+    try {
+      const file = await github(`contents/records/head.json?ref=${base}`);
+      const previous = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+      if (previous.contentDigest === head.contentDigest || previous.cursor > head.cursor || previous.generatedAt > head.generatedAt) return;
+    } catch (error) { if (error.status !== 404) throw error; }
+    const commit = await github(`git/commits/${base}`);
+    const tree = await github("git/trees", "POST", { base_tree: commit.tree.sha, tree: [
+      { path: `records/snapshot-${digest}.json`, mode: "100644", type: "blob", content: raw },
+      { path: "records/head.json", mode: "100644", type: "blob", content: JSON.stringify(head) + "\n" },
+    ] });
+    const next = await github("git/commits", "POST", { message: `Publish lab record at cursor ${head.cursor}`, tree: tree.sha, parents: [base] });
+    try { await github("git/refs/heads/main", "PATCH", { sha: next.sha, force: false }); return; }
+    catch (error) { if (![409, 422].includes(error.status) || attempt === 2) throw error; }
+  }
+}
+
+async function handle(number, event, wait) {
+  if (!Number.isSafeInteger(number) || number < 1) throw new Error("Invalid pull request number");
+  let pr = await github(`pulls/${number}`);
+  if (pr.base.ref !== "main" || pr.base.repo.id !== repositoryId || !sha.test(pr.head.sha)) return;
+  if (event?.pull_request && (event.pull_request.head.sha !== pr.head.sha || event.pull_request.number !== number)) return;
+  const head = pr.head.sha;
+  let result = await verdict(number, head);
+  if (pr.state === "closed") {
+    if (pr.merged && result?.status === "accepted" && !result.mergeCommit) await recordMerge(pr, result);
+    return;
+  }
+  const file = await changedProof(pr);
+  if (!file) {
+    if (result || /^One-Big-Math:/m.test(pr.body ?? "")) {
+      await setStatus(head, "failure", "The PR must add one regular proof file for the claimed task.", site + "/desk");
+    }
+    return;
+  }
+  if (!result || result.status === "error") {
+    const blob = await github(`git/blobs/${file.blobSha}`);
+    const bytes = Buffer.from(blob.content ?? "", "base64");
+    if (blob.encoding !== "base64" || blob.size !== bytes.length || bytes.length > 65_536 ||
+        createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex") !== file.blobSha) throw new Error("Git blob integrity check failed");
+    // Only the original GitHub event can attest who supplied a first-link marker.
+    const body = event?.pull_request ? event.pull_request.body : pr.body;
+    const marker = (body ?? "").split(/\r?\n/).find((line) => line.startsWith("One-Big-Math:")) ?? null;
+    try {
+      result = await deliver({ kind: "candidate", ...coordinates(pr, file), authorId: pr.user.id, authorLogin: pr.user.login,
+        headRepository: pr.head.repo.full_name, senderId: event?.sender?.id ?? null, action: event?.action ?? "reconcile",
+        marker, content: bytes.toString("base64") });
+    } catch (error) {
+      if (![403, 404, 409, 422].includes(error.status)) throw error;
+      await setStatus(head, "error", "Claim this task and add the PR marker from the desk.", site + "/desk");
+      return;
+    }
+  }
+  if (result.repository !== repository || result.headSha !== head || result.blobSha !== file.blobSha || result.path !== file.path) {
+    throw new Error("Candidate and lab result disagree");
+  }
+  const target = `${site}/claims/${encodeURIComponent(result.claimId)}?revision=${result.revision}`;
+  if (["pending", "checking"].includes(result.status)) {
+    await setStatus(head, "pending", "Queued for the hosted Endash checker.", target);
+    for (let attempt = 0; wait && attempt < 18 && ["pending", "checking"].includes(result.status); attempt++) {
+      await delay(12_000);
+      result = await verdict(number, head);
+      if (!result) throw new Error("Queued submission unavailable");
+    }
+  }
+  if (["pending", "checking"].includes(result.status)) return;
+  if (result.status !== "accepted") {
+    await setStatus(head, result.status === "rejected" ? "failure" : "error", `Endash: ${result.code ?? result.status}`.slice(0, 140), target);
+    await publishVerdict(number, result, target);
+    return;
+  }
+  if (!result.receiptId || !result.current) {
+    await setStatus(head, "error", "The accepted revision is historical. Review before landing.", target);
+    return;
+  }
+  pr = await github(`pulls/${number}`);
+  if (pr.head.sha !== head || pr.base.repo.id !== repositoryId || pr.base.ref !== "main" || pr.draft) return;
+  if (!pr.merged) {
+    if (pr.state !== "open") return;
+    const checked = await changedProof(pr);
+    if (!checked || checked.path !== result.path || checked.blobSha !== result.blobSha) throw new Error("The current diff no longer matches the receipt");
+    await setStatus(head, "success", "Endash accepted the frozen statement. Open the receipt to replay.", target);
+    await publishVerdict(number, result, target);
+    try {
+      await github(`pulls/${number}/merge`, "PUT", { sha: head, merge_method: "squash", commit_title: `Verify ${result.claimId} (#${number})` });
+    } catch (error) {
+      const current = await github(`pulls/${number}`);
+      if (current.head.sha !== head) return;
+      if (!current.merged) throw error;
+    }
+    pr = await github(`pulls/${number}`);
+  }
+  await recordMerge(pr, result);
+  await publishSnapshot();
+  console.log(`PR #${number} landed at ${pr.merge_commit_sha} with receipt ${result.receiptId}`);
+}
+
+async function main() {
+  if (process.env.GITHUB_REPOSITORY?.toLowerCase() !== repository || !process.env.GITHUB_TOKEN ||
+      !/^[0-9a-f]{64}$/.test(process.env.OBM_GITHUB_WEBHOOK_SECRET ?? "")) throw new Error("Missing proof repository configuration");
+  const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
+  if (process.env.GITHUB_REPOSITORY_ID !== String(repositoryId) || (event.repository && event.repository.id !== repositoryId)) throw new Error("Unexpected repository");
+  if (process.env.GITHUB_EVENT_NAME === "pull_request_target") return handle(event.pull_request.number, event, true);
+  if (process.env.INPUT_PULL) return handle(Number(process.env.INPUT_PULL), null, true);
+  const outstanding = await json(lab + "?pendingLandings=1");
+  const open = [];
+  for (let page = 1; ; page++) {
+    const rows = await github(`pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page=${page}`);
+    open.push(...rows.map((row) => row.number));
+    if (rows.length < 100) break;
+  }
+  const batch = 20;
+  const offset = open.length ? Math.floor(Date.now() / 900_000) * batch % open.length : 0;
+  const rotate = [...open.slice(offset), ...open.slice(0, offset)].slice(0, batch);
+  const numbers = new Set([...outstanding.pulls.map((row) => row.pullRequest), ...rotate]);
+  let failed = false;
+  for (const number of numbers) {
+    try { await handle(number, null, false); }
+    catch (error) { failed = true; console.error(`PR #${number}: ${error.message}`); }
+  }
+  await publishSnapshot();
+  if (failed) process.exitCode = 1;
+}
+
+main().catch((error) => { console.error(error.message); process.exitCode = 1; });
