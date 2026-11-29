@@ -34,3 +34,9 @@ The sender opens a one-file PR from your GitHub account. Your first PR carries a
 | `.github/workflows/endash.yml` | Intake, verdict publication and reconciliation on the trusted base branch. |
 
 The contributor brief covers manual PRs, an optional one-unit Codex run, returning work, credentials, public credit, and the full set of CLI commands. [Contributor brief](https://hotdocx.github.io/join.txt), [Research feed](https://hotdocx.github.io/lab/activity/feed), [Discussions](https://github.com/hotdocx/one-big-math-proofs/discussions)
+
+## Propose a paper or publish a mission
+
+Open the [paper mission form](https://github.com/hotdocx/one-big-math-proofs/issues/new?template=paper-mission.yml) with a versioned source, a bounded first goal and an independent read-back. A maintainer reviews the translation against the cited definitions and hypotheses. Reviewers can open the formal-input view in the [statement library](https://hotdocx.github.io/lab/library) before reading the editorial description.
+
+A reviewed change to `tasks.json` and its `targets/` files publishes through the **Publish reviewed Endash missions** workflow on the main branch. It checks the frozen declaration against the pinned npm releases and sends the exact Git bytes to the lab. Each target has an immutable ID, declaration, expected proof path and point value. Additional mission manifests can live at `missions/<name>/tasks.json` with an adjacent `targets/` directory. Publish prerequisite manifests first when introducing cross-mission dependencies. Maintainers can rerun the workflow after an interrupted delivery. Each proof still has to pass its own GitHub contribution and Endash verification workflow.

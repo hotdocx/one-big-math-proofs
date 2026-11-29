@@ -1,0 +1,17 @@
+import Init.Nat
+
+namespace OneBigMath.Elliptic
+
+def modFive (a : Nat) : Nat :=
+  Nat.rec (fun _ => Nat) 0 (fun _ r => if Nat.beq r 4 then 0 else Nat.succ r) a
+
+def isPoint (x y : Nat) : Nat :=
+  if Nat.beq (modFive (Nat.mul y y))
+    (modFive (Nat.add (Nat.mul x (Nat.mul x x)) (Nat.add x 1))) then 1 else 0
+
+def overFive (f : Nat -> Nat) : Nat :=
+  Nat.add (f 0) (Nat.add (f 1) (Nat.add (f 2) (Nat.add (f 3) (f 4))))
+
+axiom orderF5 : Nat.add 1 (overFive (fun x => overFive (fun y => isPoint x y))) = 9
+
+end OneBigMath.Elliptic

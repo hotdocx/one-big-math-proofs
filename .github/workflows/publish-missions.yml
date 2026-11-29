@@ -1,0 +1,33 @@
+name: Publish reviewed Endash missions
+on:
+  push:
+    branches: [main]
+    paths:
+      - tasks.json
+      - 'targets/**'
+      - 'missions/**/tasks.json'
+      - 'missions/**/targets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: reviewed-mission-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository_id == '1475425185' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Qualify the exact declarations in the reviewed commit
+        run: node .github/scripts/publish-missions.mjs qualify
+      - name: Publish the qualified data to the lab
+        run: node .github/scripts/publish-missions.mjs deliver
+        env:
+          OBM_GITHUB_WEBHOOK_SECRET: ${{ secrets.OBM_GITHUB_WEBHOOK_SECRET }}

@@ -1,6 +1,13 @@
 {
   "version": 1,
-  "activate": ["computational-riemann-hypothesis"],
+  "activate": ["computational-riemann-hypothesis", "finite-field-point-certificates"],
+  "missions": [{
+    "slug": "finite-field-point-certificates", "title": "Count the points on a curve", "subject": "Algebraic geometry",
+    "state": "Research program", "phase": "active",
+    "summary": "Give the lab an elliptic curve over a small finite field. Get a point count that someone else can check.",
+    "description": "Start with all pairs of residues modulo five and a single point at infinity. Later milestones will connect enumeration to Frobenius and the degree formula used in the genus-one Hasse bound. Each step names its own hypotheses.",
+    "programs": [{ "slug": "enumeration", "title": "Finite point certificates", "text": "Build independently replayable point counts for explicit curves and finite fields." }]
+  }],
   "tasks": [
     {
       "mission": "computational-riemann-hypothesis", "program": "arithmetic-and-examples", "id": "rh-finite-euler-product",
@@ -33,6 +40,14 @@
       "formalStatement": "IsIso (Path Circle) Circle.base Circle.base Circle.loop",
       "declaration": "OneBigMath.Demo.circleInverse", "file": "circle-inverse",
       "difficulty": "introductory", "points": 1, "prerequisites": ["walking-end-generator"]
+    },
+    {
+      "mission": "finite-field-point-certificates", "program": "enumeration", "id": "curve-order-f5",
+      "title": "The curve over five elements has nine points",
+      "summary": "Enumerate all residues x and y modulo five satisfying y² = x³ + x + 1 and add the point at infinity.",
+      "formalStatement": "1 + Σ x=0…4, Σ y=0…4 [y² ≡ x³ + x + 1 mod 5] = 9",
+      "declaration": "OneBigMath.Elliptic.orderF5", "file": "curve-order-f5",
+      "difficulty": "introductory", "points": 1
     }
   ]
 }
