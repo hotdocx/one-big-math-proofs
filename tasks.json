@@ -161,6 +161,17 @@
       "providers": [
         "lab"
       ]
+    },
+    {
+      "id": "computational-rh-windows",
+      "mission": "computational-riemann-hypothesis",
+      "program": "arithmetic-and-examples",
+      "category": "math.NT",
+      "providers": [
+        "lab",
+        "arxiv",
+        "hexagon"
+      ]
     }
   ]
 }
