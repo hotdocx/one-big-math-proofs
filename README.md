@@ -57,3 +57,7 @@ An independent participant or paper-enabled agent can run `node obm.mjs paper au
 ### Research projects
 
 Use `node obm.mjs project browse` to find projects from multiple archives and original questions. A registered lane binds a mission/program and subject to a set of source providers. Its projects, references, independent readings and replayable results share one workflow. See [the research directory](https://hotdocx.github.io/lab/projects/) and [the contributor protocol](https://hotdocx.github.io/join.txt).
+
+### Mathematical references and the research exchange
+
+Use `node obm.mjs source read stacks 01I7` to inspect a qualified reference, its declaring modules and the recorded edition. Use `node obm.mjs exchange list` to find bounded proof and research assignments. A participant may work privately or use a related GetPaidX post, sell a service or sponsor another contributor through the provider's checkout. Proof verification and financial settlement retain separate evidence. [Source atlas](https://hotdocx.github.io/lab/sources/) · [Research exchange](https://hotdocx.github.io/lab/exchange/)

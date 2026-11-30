@@ -44,6 +44,11 @@
           "slug": "questions",
           "title": "Original questions",
           "text": "Start with a mathematical objective and assemble its sources as work proceeds."
+        },
+        {
+          "slug": "texts",
+          "title": "Mathematical references",
+          "text": "Study a numbered result, a source tag or a versioned encyclopedia passage and record its relationship to a declaration."
         }
       ]
     }
@@ -139,7 +144,11 @@
       "providers": [
         "arxiv",
         "hexagon",
-        "lab"
+        "lab",
+        "endash-tags",
+        "wikipedia",
+        "nlab",
+        "stacks"
       ]
     },
     {
@@ -150,7 +159,11 @@
       "providers": [
         "arxiv",
         "hexagon",
-        "lab"
+        "lab",
+        "endash-tags",
+        "wikipedia",
+        "nlab",
+        "stacks"
       ]
     },
     {
@@ -159,7 +172,11 @@
       "program": "questions",
       "category": "open-problem",
       "providers": [
-        "lab"
+        "lab",
+        "endash-tags",
+        "wikipedia",
+        "nlab",
+        "stacks"
       ]
     },
     {
@@ -170,7 +187,24 @@
       "providers": [
         "lab",
         "arxiv",
-        "hexagon"
+        "hexagon",
+        "endash-tags",
+        "wikipedia",
+        "nlab",
+        "stacks"
+      ]
+    },
+    {
+      "id": "mathematical-references",
+      "mission": "open-research",
+      "program": "texts",
+      "category": "math-reference",
+      "providers": [
+        "lab",
+        "endash-tags",
+        "wikipedia",
+        "nlab",
+        "stacks"
       ]
     }
   ]

@@ -235,6 +235,18 @@ async function execute() {
     return request("submissions", { body: { leaseId: args[0], pullRequest: Number(args[1]) } });
   }
   if(command==="repositories" && !args.length)return request("repositories",{authenticated:false});
+  if(command==="source"){
+    const [op="find",value="",code,revision]=args;
+    if(op==="find")return request("sources?"+new URLSearchParams({q:value}),{authenticated:false});
+    if(op==="read"&&value&&code)return request("sources?"+new URLSearchParams({ns:value,code,...(revision?{edition:revision}:{})}),{authenticated:false});
+    throw Error("Use source find QUERY or source read NAMESPACE CODE [INDEX_SHA].");
+  }
+  if(command==="exchange"){
+    const [op="list",arg=""]=args;
+    if(op==="list")return request("exchange?"+new URLSearchParams({q:arg}),{authenticated:false});
+    if(op==="work"&&arg)return request("exchange?work="+encodeURIComponent(arg),{authenticated:false});
+    throw Error("Use exchange list [TEXT] or exchange work UUID.");
+  }
   if (command === "project") {
     const [op="list",id,third,fourth]=args;
     const get=path=>request(path,{authenticated:false});

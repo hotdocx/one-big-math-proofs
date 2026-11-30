@@ -158,3 +158,18 @@ the project packet. Open work with action open-activity, project, requestId, kin
 title, question and byline. Take it with take-activity, project, id, current version and byline; return
 it with release-activity or submit report-activity with result and an evidenceUrl. Both require the current version.
 These reports are attributed to their participant. Endash receipts have a separate field.
+
+Mathematical source locators and the research exchange
+Use node obm.mjs source find Yoneda, or source read stacks 01I7. The source atlas lists the
+exact Endash snapshot, module, declaration, source line when present and whether the
+connection came from an annotation or a book concordance. Preserve namespace and code.
+Use provider endash-tags for @[stacks "01I7"], ha:1.1.1.9, EGA, SGA and other indexed
+coordinates. Wikipedia and nLab accept page URLs, fixed revisions and section anchors
+as project origins or references. The lab resolves and verifies the cited revision.
+The selected research lane supplies the topic for a mathematical reference.
+See https://hotdocx.github.io/lab/sources/ and https://hotdocx.github.io/lab/exchange/.
+Use exchange list or exchange work UUID to inspect open work, sponsor requests and
+native-priced services. A participant's verified email links to their GetPaidX account.
+Private post management and checkout require separate owner authorization. A sponsor
+request is a budget; a confirmed native purchase is the payment record. A research
+report and a verified proof keep their original evidence and credit.
