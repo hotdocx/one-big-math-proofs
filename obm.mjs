@@ -236,18 +236,26 @@ async function execute() {
   }
   if(command==="repositories" && !args.length)return request("repositories",{authenticated:false});
   if (command === "project") {
-    const [op="list",id,page="0"]=args;
-    if (!/^\d{1,6}$/.test(page)) throw Error("Choose a nonnegative project page.");
-    if(op==="list")return request("source-projects?page="+(id && /^\d{1,6}$/.test(id)?id:"0"),{authenticated:false});
-    if(op==="recent" && ["math.CT","math.AG"].includes(id))return request("source-projects?recent="+id,{authenticated:false});
-    if(op==="read" && id)return request("source-projects?project="+encodeURIComponent(id)+"&page="+page,{authenticated:false});
-    if(op==="unit" && id)return request("source-projects?unit="+encodeURIComponent(id),{authenticated:false});
-    if(op==="apply" && id){
-      const file=await stat(id);if(!file.isFile()||file.size>99000)throw Error("Choose a project action JSON file under 99 KB.");
-      const body=JSON.parse(await readFile(id,"utf8"));if(!["import","propose","note"].includes(body.action))throw Error("Choose import, propose or note.");
-      return request("source-projects",{body});
+    const [op="list",id,third,fourth]=args;
+    const get=path=>request(path,{authenticated:false});
+    const page=n=>{if(n!==undefined&&!/^\d{1,6}$/.test(n))throw Error("Choose a nonnegative page.");return n??"0";};
+    if(op==="list")return get("source-projects?page="+page(id));
+    if(op==="recent"&&id)return get("source-projects?recent="+encodeURIComponent(id));
+    if(op==="browse"){
+      const params=new URLSearchParams();
+      for(const arg of args.slice(1)){const at=arg.indexOf("="),key=arg.slice(0,at);if(at<1||!["q","provider","subject","stage","page"].includes(key))throw Error("Use field=value for directory filters.");params.set(key,arg.slice(at+1));}
+      return get("projects?"+params);
     }
-    throw Error("Use project list [PAGE], project recent math.CT, project read ID [PAGE], project unit ID or project apply FILE.json.");
+    if(op==="discover"&&id&&third)return get("projects?"+new URLSearchParams({provider:id,recent:third,...(fourth?{cursor:fourth}:{})}));
+    if(op==="read"&&id)return get("projects?project="+encodeURIComponent(id)+"&page="+page(third));
+    if(op==="unit"&&id)return get("projects?unit="+encodeURIComponent(id));
+    if(op==="brief"&&id)return get(/^[a-f0-9]{64}$/.test(id)?"projects?brief="+id:"projects?brief=current&project="+encodeURIComponent(id)+"&page="+page(third));
+    if(op==="apply"&&id){
+      const file=await stat(id);if(!file.isFile()||file.size>99000)throw Error("Choose a project action JSON file under 99 KB.");
+      const body=JSON.parse(await readFile(id,"utf8"));if(!["import","propose","note","create","attach","snapshot","open-activity","take-activity","release-activity","report-activity"].includes(body.action))throw Error("Choose a research project action.");
+      return request("projects",{body});
+    }
+    throw Error("Use project browse [q=TEXT provider=SOURCE subject=TAG stage=STATE], discover PROVIDER SUBJECT [CURSOR], read UUID [PAGE], unit UUID, brief UUID|DIGEST or apply FILE.json. Existing list and recent commands also work.");
   }
   if (command === "paper") {
     const [op, value, version] = args;

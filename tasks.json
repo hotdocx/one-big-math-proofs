@@ -1,62 +1,166 @@
 {
   "version": 1,
-  "activate": ["computational-riemann-hypothesis", "finite-field-point-certificates"],
-  "missions": [{
-    "slug": "finite-field-point-certificates", "title": "Count the points on a curve", "subject": "Algebraic geometry",
-    "state": "Research program", "phase": "active",
-    "summary": "Give the lab an elliptic curve over a small finite field. Get a point count that someone else can check.",
-    "description": "Start with all pairs of residues modulo five and a single point at infinity. Later milestones will connect enumeration to Frobenius and the degree formula used in the genus-one Hasse bound. Each step names its own hypotheses.",
-    "programs": [{ "slug": "enumeration", "title": "Finite point certificates", "text": "Build independently replayable point counts for explicit curves and finite fields." }]
-  }],
+  "activate": [
+    "computational-riemann-hypothesis",
+    "finite-field-point-certificates"
+  ],
+  "missions": [
+    {
+      "slug": "finite-field-point-certificates",
+      "title": "Count the points on a curve",
+      "subject": "Algebraic geometry",
+      "state": "Research program",
+      "phase": "active",
+      "summary": "Give the lab an elliptic curve over a small finite field. Get a point count that someone else can check.",
+      "description": "Start with all pairs of residues modulo five and a single point at infinity. Later milestones will connect enumeration to Frobenius and the degree formula used in the genus-one Hasse bound. Each step names its own hypotheses.",
+      "programs": [
+        {
+          "slug": "enumeration",
+          "title": "Finite point certificates",
+          "text": "Build independently replayable point counts for explicit curves and finite fields."
+        }
+      ]
+    },
+    {
+      "slug": "open-research",
+      "title": "Open mathematical research",
+      "subject": "Mathematics",
+      "state": "Research program",
+      "phase": "active",
+      "summary": "Bring a question, a construction or a published work and develop its mathematics in public.",
+      "description": "Teams define bounded research objectives, collect versioned sources, review their interpretations and publish checked results. Each program names its own mathematical scope and proof repository.",
+      "programs": [
+        {
+          "slug": "topology",
+          "title": "Algebraic topology",
+          "text": "Study spaces, maps and invariants through examples and formal statements."
+        },
+        {
+          "slug": "geometry",
+          "title": "Differential geometry",
+          "text": "Translate geometric constructions and the hypotheses under which they hold."
+        },
+        {
+          "slug": "questions",
+          "title": "Original questions",
+          "text": "Start with a mathematical objective and assemble its sources as work proceeds."
+        }
+      ]
+    }
+  ],
   "tasks": [
     {
-      "mission": "computational-riemann-hypothesis", "program": "arithmetic-and-examples", "id": "rh-finite-euler-product",
+      "mission": "computational-riemann-hypothesis",
+      "program": "arithmetic-and-examples",
+      "id": "rh-finite-euler-product",
       "title": "The Euler factors at 2 and 3 give 3/2 at s = 2",
-      "summary": "Clear the denominators in (4/3) × (9/8) = 3/2. This is a finite Euler-product check at a single input.",
-      "formalStatement": "(4 × 9) × 2 = 3 × ((4 − 1) × (9 − 1))",
-      "declaration": "OneBigMath.RH.finiteEulerProduct", "file": "finite-euler-product",
-      "difficulty": "introductory", "points": 1
+      "summary": "Clear the denominators in (4/3) \u00d7 (9/8) = 3/2. This is a finite Euler-product check at a single input.",
+      "formalStatement": "(4 \u00d7 9) \u00d7 2 = 3 \u00d7 ((4 \u2212 1) \u00d7 (9 \u2212 1))",
+      "declaration": "OneBigMath.RH.finiteEulerProduct",
+      "file": "finite-euler-product",
+      "difficulty": "introductory",
+      "points": 1
     },
     {
-      "mission": "computational-riemann-hypothesis", "program": "arithmetic-and-examples", "id": "rh-window-extension",
+      "mission": "computational-riemann-hypothesis",
+      "program": "arithmetic-and-examples",
+      "id": "rh-window-extension",
       "title": "Extending an arithmetic search window preserves its lower bound",
-      "summary": "For natural numbers a and b, show a ≤ a + b by induction. This is an arithmetic prerequisite used in the constructive dyadic-window work.",
+      "summary": "For natural numbers a and b, show a \u2264 a + b by induction. This is an arithmetic prerequisite used in the constructive dyadic-window work.",
       "formalStatement": "For b a : Nat, Nat.leProp a (Nat.add a b)",
-      "declaration": "OneBigMath.RH.windowExtension", "file": "window-extension",
-      "difficulty": "intermediate", "points": 2
+      "declaration": "OneBigMath.RH.windowExtension",
+      "file": "window-extension",
+      "difficulty": "intermediate",
+      "points": 2
     },
     {
-      "mission": "walking-end", "program": "group-completion", "id": "walking-end-comparison-square",
+      "mission": "walking-end",
+      "program": "group-completion",
+      "id": "walking-end-comparison-square",
       "title": "The directed and group-completed encodings agree",
       "summary": "Check the comparison on every endomorphism of the base object. Its circle encoding is the integer image of its natural-number encoding.",
       "formalStatement": "For p : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base), Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (WalkingEnd.encode p)",
-      "declaration": "OneBigMath.Demo.comparisonSquare", "file": "comparison-square",
-      "difficulty": "intermediate", "points": 2, "prerequisites": ["walking-end-generator", "walking-end-endomorphisms"]
+      "declaration": "OneBigMath.Demo.comparisonSquare",
+      "file": "comparison-square",
+      "difficulty": "intermediate",
+      "points": 2,
+      "prerequisites": [
+        "walking-end-generator",
+        "walking-end-endomorphisms"
+      ]
     },
     {
-      "mission": "walking-end", "program": "group-completion", "id": "walking-end-circle-inverse",
+      "mission": "walking-end",
+      "program": "group-completion",
+      "id": "walking-end-circle-inverse",
       "title": "The circle loop has an inverse after group completion",
       "summary": "Contrast the directed generator in WalkingEnd with the invertible loop in the path category of the circle.",
       "formalStatement": "IsIso (Path Circle) Circle.base Circle.base Circle.loop",
-      "declaration": "OneBigMath.Demo.circleInverse", "file": "circle-inverse",
-      "difficulty": "introductory", "points": 1, "prerequisites": ["walking-end-generator"]
+      "declaration": "OneBigMath.Demo.circleInverse",
+      "file": "circle-inverse",
+      "difficulty": "introductory",
+      "points": 1,
+      "prerequisites": [
+        "walking-end-generator"
+      ]
     },
     {
-      "mission": "finite-field-point-certificates", "program": "enumeration", "id": "curve-order-f5",
+      "mission": "finite-field-point-certificates",
+      "program": "enumeration",
+      "id": "curve-order-f5",
       "title": "The curve over five elements has nine points",
-      "summary": "Enumerate all residues x and y modulo five satisfying y² = x³ + x + 1 and add the point at infinity.",
-      "formalStatement": "1 + Σ x=0…4, Σ y=0…4 [y² ≡ x³ + x + 1 mod 5] = 9",
-      "declaration": "OneBigMath.Elliptic.orderF5", "file": "curve-order-f5",
-      "difficulty": "introductory", "points": 1
+      "summary": "Enumerate all residues x and y modulo five satisfying y\u00b2 = x\u00b3 + x + 1 and add the point at infinity.",
+      "formalStatement": "1 + \u03a3 x=0\u20264, \u03a3 y=0\u20264 [y\u00b2 \u2261 x\u00b3 + x + 1 mod 5] = 9",
+      "declaration": "OneBigMath.Elliptic.orderF5",
+      "file": "curve-order-f5",
+      "difficulty": "introductory",
+      "points": 1
     },
     {
-      "mission": "finite-field-point-certificates", "program": "enumeration", "id": "curve-order-f7",
+      "mission": "finite-field-point-certificates",
+      "program": "enumeration",
+      "id": "curve-order-f7",
       "title": "The curve over seven elements has five points",
-      "summary": "Count all 49 affine pairs for y² = x³ + x + 1 modulo seven and add the point at infinity.",
-      "formalStatement": "1 + Σ x=0…6, Σ y=0…6 [y² ≡ x³ + x + 1 mod 7] = 5",
-      "declaration": "OneBigMath.Elliptic.orderF7", "file": "curve-order-f7",
+      "summary": "Count all 49 affine pairs for y\u00b2 = x\u00b3 + x + 1 modulo seven and add the point at infinity.",
+      "formalStatement": "1 + \u03a3 x=0\u20266, \u03a3 y=0\u20266 [y\u00b2 \u2261 x\u00b3 + x + 1 mod 7] = 5",
+      "declaration": "OneBigMath.Elliptic.orderF7",
+      "file": "curve-order-f7",
       "environmentId": "env-348ca69bd267885a4ca7c81e651a16adbdda8c2f3e717ade476a1265ee1760d5",
-      "difficulty": "introductory", "points": 1
+      "difficulty": "introductory",
+      "points": 1
+    }
+  ],
+  "sourceLanes": [
+    {
+      "id": "algebraic-topology",
+      "mission": "open-research",
+      "program": "topology",
+      "category": "math.AT",
+      "providers": [
+        "arxiv",
+        "hexagon",
+        "lab"
+      ]
+    },
+    {
+      "id": "differential-geometry",
+      "mission": "open-research",
+      "program": "geometry",
+      "category": "math.DG",
+      "providers": [
+        "arxiv",
+        "hexagon",
+        "lab"
+      ]
+    },
+    {
+      "id": "open-questions",
+      "mission": "open-research",
+      "program": "questions",
+      "category": "open-problem",
+      "providers": [
+        "lab"
+      ]
     }
   ]
 }

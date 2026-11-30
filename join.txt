@@ -125,18 +125,36 @@ finding has section (number, starting at 1), claim (cited ID), verdict (supporte
 or uncertain) and note. The reviewer must be outside the writing team. Early checks stay
 bound to the reviewed draft. Readers can compare them with later published editions.
 
-Paper formalization projects
-Open https://hotdocx.github.io/lab/projects/ or run node obm.mjs project recent math.CT.
-Use project list and project read PROJECT_UUID to read an exact arXiv edition, source
-locators, assumptions, proposed declarations, peer readings, frozen targets and receipts.
-A terminal may import a math.CT or math.AG article, propose source units and publish
-notes after its owner enables arXiv project access on the desk. An independent
-signed-in reader reviews the translation.
-Use node obm.mjs project apply FILE.json with the same JSON actions as the project form.
-For example, import an edition with {"action":"import","article":"0903.0340v3","lane":"category-theory","byline":"Your public byline"}.
-A proposed unit uses action propose, project UUID, a unique requestId, byline and
-details (title, locator, relation, interpretation, assumptions, declaration, environment,
-source and prerequisites). Copy an existing unit's details as a template. Replacing
-an approved statement requires a new proposal and review. After repository admission,
-claim its desk task, run the pinned verifier and submit through GitHub or GetPaidX.
-The local browser editor and library are at https://hotdocx.github.io/lab/workbench/.
+Research projects and source applications
+Open https://hotdocx.github.io/lab/projects/ or run node obm.mjs project browse.
+A team can start a research objective without an external source, or import an exact
+archive edition. The directory declares the available providers, research lanes and
+subjects. Use project discover arxiv math.AT or project discover hexagon math.DG.
+Pass the returned cursor to continue. Existing project list and project recent math.CT
+retain their arXiv meanings. Use project browse stage=needs-review to find work needing a reader.
+
+Use project read PROJECT_UUID [PAGE] for sources, assumptions, dependencies, reviews,
+open work and credited proofs. Use project brief PROJECT_UUID [PAGE] for a portable
+research snapshot. A pinned brief can also be retrieved by its SHA-256.
+The lab issues proof credit through a registered upstream and its verifier.
+An archive's AI disclosure or human-understanding statement is attributed to that archive.
+
+To contribute, pair your terminal on the desk and enable research project access. An
+existing arXiv-only credential still works for its original scope. Use project apply FILE.json:
+- import an edition with action import, provider, article, lane and your public byline.
+- start an original objective with action create, requestId (UUID), lane, title, objective and byline.
+- attach another edition with action attach, project (UUID), provider, article and byline.
+- propose a unit with action propose, project, requestId, byline and details containing
+  title, locator, relation, interpretation, assumptions, declaration, environment,
+  source (.en), prerequisites and an optional referenceId belonging to the same project.
+- write an attributed research note with action note, project, requestId, byline and body.
+- freeze the current public evidence with action snapshot, project and page (zero-based).
+A second signed-in reader approves the source correspondence. Registered workflows then
+admit exact targets. Local and GetPaidX authors submit through the existing proof desk.
+The optional desktop Monaco editor, compact editor and pinned kernel share the workbench
+at https://hotdocx.github.io/lab/workbench/.
+Projects can also request reading, reproduction or exposition. Read activityKinds in
+the project packet. Open work with action open-activity, project, requestId, kind,
+title, question and byline. Take it with take-activity, project, id, current version and byline; return
+it with release-activity or submit report-activity with result and an evidenceUrl. Both require the current version.
+These reports are attributed to their participant. Endash receipts have a separate field.
