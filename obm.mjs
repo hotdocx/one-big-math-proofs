@@ -235,6 +235,20 @@ async function execute() {
     return request("submissions", { body: { leaseId: args[0], pullRequest: Number(args[1]) } });
   }
   if(command==="repositories" && !args.length)return request("repositories",{authenticated:false});
+  if (command === "project") {
+    const [op="list",id,page="0"]=args;
+    if (!/^\d{1,6}$/.test(page)) throw Error("Choose a nonnegative project page.");
+    if(op==="list")return request("source-projects?page="+(id && /^\d{1,6}$/.test(id)?id:"0"),{authenticated:false});
+    if(op==="recent" && ["math.CT","math.AG"].includes(id))return request("source-projects?recent="+id,{authenticated:false});
+    if(op==="read" && id)return request("source-projects?project="+encodeURIComponent(id)+"&page="+page,{authenticated:false});
+    if(op==="unit" && id)return request("source-projects?unit="+encodeURIComponent(id),{authenticated:false});
+    if(op==="apply" && id){
+      const file=await stat(id);if(!file.isFile()||file.size>99000)throw Error("Choose a project action JSON file under 99 KB.");
+      const body=JSON.parse(await readFile(id,"utf8"));if(!["import","propose","note"].includes(body.action))throw Error("Choose import, propose or note.");
+      return request("source-projects",{body});
+    }
+    throw Error("Use project list [PAGE], project recent math.CT, project read ID [PAGE], project unit ID or project apply FILE.json.");
+  }
   if (command === "paper") {
     const [op, value, version] = args;
     if (op === "list") return request("paper-work" + (value ? "?after=" + encodeURIComponent(value) : ""), {authenticated:false});

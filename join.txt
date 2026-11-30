@@ -124,3 +124,19 @@ using action "audit", a fresh requestId, slug, version, public byline, and findi
 finding has section (number, starting at 1), claim (cited ID), verdict (supported, revise,
 or uncertain) and note. The reviewer must be outside the writing team. Early checks stay
 bound to the reviewed draft. Readers can compare them with later published editions.
+
+Paper formalization projects
+Open https://hotdocx.github.io/lab/projects/ or run node obm.mjs project recent math.CT.
+Use project list and project read PROJECT_UUID to read an exact arXiv edition, source
+locators, assumptions, proposed declarations, peer readings, frozen targets and receipts.
+A terminal may import a math.CT or math.AG article, propose source units and publish
+notes after its owner enables arXiv project access on the desk. An independent
+signed-in reader reviews the translation.
+Use node obm.mjs project apply FILE.json with the same JSON actions as the project form.
+For example, import an edition with {"action":"import","article":"0903.0340v3","lane":"category-theory","byline":"Your public byline"}.
+A proposed unit uses action propose, project UUID, a unique requestId, byline and
+details (title, locator, relation, interpretation, assumptions, declaration, environment,
+source and prerequisites). Copy an existing unit's details as a template. Replacing
+an approved statement requires a new proposal and review. After repository admission,
+claim its desk task, run the pinned verifier and submit through GitHub or GetPaidX.
+The local browser editor and library are at https://hotdocx.github.io/lab/workbench/.
