@@ -1,0 +1,19 @@
+{
+  "project": "21b17f35-b101-5330-8f86-d931aa2add2b",
+  "edition": "21b17f35-b101-5330-8f86-d931aa2add2bv1",
+  "title": "When does a finite orbit return?",
+  "sourceDigest": "9fc2704ca6355bf5a8655ec14ed59e605d5e594c932363b2cf4cd362c6656107",
+  "locator": "Initial finite model in the project objective. Enumerate the three labelled starting vertices 0, 1 and 2.",
+  "relation": "exact translation",
+  "interpretation": "For the rotation 0 → 1 → 2 → 0, count the fixed starting vertices after one step. The count is zero.",
+  "assumptions": "Only the three listed vertices and this discrete rotation are counted. This statement concerns no smooth manifold or Hamiltonian flow.",
+  "author": "One Big Math pilot editors",
+  "reviewer": "Hotdocx pilot reader",
+  "review": "The target enumerates precisely vertices 0, 1 and 2, and uses the specified rotation. It tests one step. Its scope agrees with the project objective.",
+  "source": {
+    "provider": "lab",
+    "workId": "21b17f35-b101-5330-8f86-d931aa2add2b",
+    "version": "1",
+    "url": "https://hotdocx.github.io/lab/project/?id=21b17f35-b101-5330-8f86-d931aa2add2b"
+  }
+}

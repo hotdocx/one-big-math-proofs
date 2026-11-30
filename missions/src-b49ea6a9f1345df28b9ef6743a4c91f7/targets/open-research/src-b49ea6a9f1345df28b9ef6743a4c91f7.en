@@ -1,0 +1,12 @@
+import Init.Nat
+
+namespace Research.Orbit
+
+def step (v : Nat) : Nat := if Nat.beq v 2 then 0 else Nat.succ v
+def afterThree (v : Nat) : Nat := step (step (step v))
+def same (a b : Nat) : Nat := if Nat.beq a b then 1 else 0
+def countFixed (f : Nat -> Nat) : Nat := Nat.add (same (f 0) 0) (Nat.add (same (f 1) 1) (same (f 2) 2))
+
+axiom noFixedStep : countFixed step = 0
+
+end Research.Orbit

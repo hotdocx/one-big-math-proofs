@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "src-b49ea6a9f1345df28b9ef6743a4c91f7",
+      "file": "src-b49ea6a9f1345df28b9ef6743a4c91f7",
+      "mission": "open-research",
+      "program": "questions",
+      "title": "One step fixes none of the three vertices",
+      "summary": "For the rotation 0 → 1 → 2 → 0, count the fixed starting vertices after one step. The count is zero.",
+      "formalStatement": "import Init.Nat\n\nnamespace Research.Orbit\n\ndef step (v : Nat) : Nat := if Nat.beq v 2 then 0 else Nat.succ v\ndef afterThree (v : Nat) : Nat := step (step (step v))\ndef same (a b : Nat) : Nat := if Nat.beq a b then 1 else 0\ndef countFixed (f : Nat -> Nat) : Nat := Nat.add (same (f 0) 0) (Nat.add (same (f 1) 1) (same (f 2) 2))\n\naxiom noFixedStep : countFixed step = 0\n\nend Research.Orbit",
+      "declaration": "Research.Orbit.noFixedStep",
+      "points": 1,
+      "difficulty": "introductory",
+      "environmentId": "env-348ca69bd267885a4ca7c81e651a16adbdda8c2f3e717ade476a1265ee1760d5",
+      "prerequisites": [],
+      "sourceUnit": "b49ea6a9-f134-5df2-8b9e-f6743a4c91f7"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "src-427cfbbb0649564aaddeabbd1a0afee6",
+      "file": "src-427cfbbb0649564aaddeabbd1a0afee6",
+      "mission": "open-research",
+      "program": "questions",
+      "title": "Three steps return each of the three vertices",
+      "summary": "For the rotation 0 → 1 → 2 → 0, count the fixed starting vertices after three steps. All three return.",
+      "formalStatement": "import Init.Nat\n\nnamespace Research.Orbit\n\ndef step (v : Nat) : Nat := if Nat.beq v 2 then 0 else Nat.succ v\ndef afterThree (v : Nat) : Nat := step (step (step v))\ndef same (a b : Nat) : Nat := if Nat.beq a b then 1 else 0\ndef countFixed (f : Nat -> Nat) : Nat := Nat.add (same (f 0) 0) (Nat.add (same (f 1) 1) (same (f 2) 2))\n\naxiom thirdReturn : countFixed afterThree = 3\n\nend Research.Orbit",
+      "declaration": "Research.Orbit.thirdReturn",
+      "points": 1,
+      "difficulty": "introductory",
+      "environmentId": "env-348ca69bd267885a4ca7c81e651a16adbdda8c2f3e717ade476a1265ee1760d5",
+      "prerequisites": [],
+      "sourceUnit": "427cfbbb-0649-564a-adde-abbd1a0afee6"
+    }
+  ]
+}
