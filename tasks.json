@@ -51,6 +51,32 @@
           "text": "Study a numbered result, a source tag or a versioned encyclopedia passage and record its relationship to a declaration."
         }
       ]
+    },
+    {
+      "slug": "verified-software-and-ai",
+      "title": "Verified codebases, AI & walkthroughs",
+      "subject": "Computer science & engineering",
+      "state": "Research program",
+      "phase": "active",
+      "summary": "Turn complex open-source repositories, compilers, and AI/ML papers into reproduced benchmarks, cross-referenced chapters, and multi-slice narrated presentations.",
+      "description": "Pin an exact GitHub commit or paper version, audit claims against executable code and tests, and assemble modular L0/L1/L2 walkthrough decklets for any audience.",
+      "programs": [
+        {
+          "slug": "codebases",
+          "title": "Open-source codebases & compilers",
+          "text": "Pin repository commits, map module architectures, and maintain symbol-verified chapters and onboarding walkthroughs."
+        },
+        {
+          "slug": "ai-and-ml",
+          "title": "Machine learning & AI systems",
+          "text": "Audit empirical claims, reproduce benchmarks, and explain model and systems papers with source-pinned evidence."
+        },
+        {
+          "slug": "languages-and-verification",
+          "title": "Programming languages & verification",
+          "text": "Connect type checkers, kernels, and formal specifications to runnable examples and soundness controls."
+        }
+      ]
     }
   ],
   "tasks": [
@@ -204,7 +230,61 @@
         "endash-tags",
         "wikipedia",
         "nlab",
-        "stacks"
+        "stacks",
+        "github"
+      ]
+    },
+    {
+      "id": "open-source-software",
+      "mission": "verified-software-and-ai",
+      "program": "codebases",
+      "category": "software-repo",
+      "providers": [
+        "github",
+        "lab",
+        "arxiv",
+        "wikipedia"
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "mission": "verified-software-and-ai",
+      "program": "ai-and-ml",
+      "category": "cs.LG",
+      "providers": [
+        "arxiv",
+        "github",
+        "hexagon",
+        "lab",
+        "wikipedia"
+      ]
+    },
+    {
+      "id": "artificial-intelligence",
+      "mission": "verified-software-and-ai",
+      "program": "ai-and-ml",
+      "category": "cs.AI",
+      "providers": [
+        "arxiv",
+        "github",
+        "hexagon",
+        "lab",
+        "wikipedia"
+      ]
+    },
+    {
+      "id": "programming-languages",
+      "mission": "verified-software-and-ai",
+      "program": "languages-and-verification",
+      "category": "cs.PL",
+      "providers": [
+        "arxiv",
+        "github",
+        "hexagon",
+        "lab",
+        "endash-tags",
+        "wikipedia",
+        "nlab"
       ]
     }
   ]

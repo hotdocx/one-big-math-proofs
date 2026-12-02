@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "defaultEnvironment": "env-c8e1b1154b6fbdc67de1ddf458d80e3aa507f59f568798dc419713a0607965ca",
+  "defaultEnvironment": "env-79bee0672ec58f5d606f71ef2c5dacb906df4f41feda22dcbf79bd201084da60",
   "environments": [
     {
       "id": "env-a71e424c21666fb32e038582027027f0660b621507e6b940ec0b6abe0f9564a9",
@@ -86,6 +86,240 @@
           "modules": [
             "Init.Prelude",
             "Init.Nat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-d785a87399fb2285de87d6ea52a8d74ee27f9591515ae8ba8d6d76ba4ce19c73",
+      "label": "walking-end · 0.1.1 / 0.1.1",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.1",
+          "tarball": "548b11dece6874e73b7dc43c8d4707c4067060f4be9f16efcd55836cc1c5bac8",
+          "integrity": "sha512-tOlIBM9yAc8oXCb5x+OCraDFSaQfxc1/uYsqyqBzJ5lcS7y9/c16G+wcnRRSXkcehyN9CbsrFVDhwYuSJ28ItA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.1",
+          "tarball": "13bab2c387d24b40471bb1bd1404f1a641685b19c75a9433b485306e471aa752",
+          "integrity": "sha512-4o1QofhOrEdavexL8kLByNS1HU0XiG14nFta94+4TDxJbdlkxIBu/gFH0xcRHKPXR2PIfjDQTAhWdt6Zo9cgGQ==",
+          "bundle": "walking-end",
+          "file": "walking-end.json",
+          "sha256": "964a084f4a9303b44d8394b3b07935af5dcd218f2545a74917e04da4fea767f1",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat",
+            "HoTT.Circle"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-5b52e328f5368a39f0c8ad736681b0f2baeb7cba8b8ec684d2b9e89d0c1302f9",
+      "label": "arithmetic · 0.1.1 / 0.1.1",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.1",
+          "tarball": "548b11dece6874e73b7dc43c8d4707c4067060f4be9f16efcd55836cc1c5bac8",
+          "integrity": "sha512-tOlIBM9yAc8oXCb5x+OCraDFSaQfxc1/uYsqyqBzJ5lcS7y9/c16G+wcnRRSXkcehyN9CbsrFVDhwYuSJ28ItA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.1",
+          "tarball": "13bab2c387d24b40471bb1bd1404f1a641685b19c75a9433b485306e471aa752",
+          "integrity": "sha512-4o1QofhOrEdavexL8kLByNS1HU0XiG14nFta94+4TDxJbdlkxIBu/gFH0xcRHKPXR2PIfjDQTAhWdt6Zo9cgGQ==",
+          "bundle": "arithmetic",
+          "file": "arithmetic.json",
+          "sha256": "9cbbdfc8d760384ce1374b8978e81e7848840ad4912f23f6f32e39234d290e5b",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-cad651418ecd63badd0a1a1303c42688542b93f192ee3a5cbc07ad85a822cc76",
+      "label": "core-stdlib · 0.1.1 / 0.1.1",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.1",
+          "tarball": "548b11dece6874e73b7dc43c8d4707c4067060f4be9f16efcd55836cc1c5bac8",
+          "integrity": "sha512-tOlIBM9yAc8oXCb5x+OCraDFSaQfxc1/uYsqyqBzJ5lcS7y9/c16G+wcnRRSXkcehyN9CbsrFVDhwYuSJ28ItA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.1",
+          "tarball": "13bab2c387d24b40471bb1bd1404f1a641685b19c75a9433b485306e471aa752",
+          "integrity": "sha512-4o1QofhOrEdavexL8kLByNS1HU0XiG14nFta94+4TDxJbdlkxIBu/gFH0xcRHKPXR2PIfjDQTAhWdt6Zo9cgGQ==",
+          "bundle": "core-stdlib",
+          "file": "core-stdlib.json",
+          "sha256": "1f4b4f70b57fd5c474753251e19d413805033189457e350e0277cc84809034b6",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat",
+            "Init.Data.List",
+            "Cat.WalkingEnd",
+            "Cat.WalkingArrow",
+            "Cat.Adjunction",
+            "Cat.ListBridge",
+            "HoTT.Circle",
+            "Cat.Simplicial",
+            "Cat.Cubical",
+            "Cat.Homology",
+            "Algebra.CAS",
+            "Cat.WeightedLimits",
+            "Topos.Sheaf",
+            "Algebra.Geometry",
+            "Cat.UnivalentSIP",
+            "HoTT.Groupoidify",
+            "Cat.JoinSpectra",
+            "HoTT.Spectra",
+            "Cat.StableExt",
+            "Cat.SpectralSeq",
+            "Cat.DirectedSpectra"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-79bee0672ec58f5d606f71ef2c5dacb906df4f41feda22dcbf79bd201084da60",
+      "label": "walking-end · 0.1.2 / 0.1.2",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.2",
+          "tarball": "06406fe64098390555f8860802dd5d65a648a2546697099ab7b03dbffddf8f3e",
+          "integrity": "sha512-SVEwYaxtd2W8WTti+izUxsoCT4xqnOPLzDhMnsPeClFKmqZBcKDIBOO0qbL8pi+nIrL+YWFhDJuWDU782+PtoA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.2",
+          "tarball": "8e38b2d0493fa25d06dfc38a5acb0faef71e9fe71447fa63ca431500e51c1462",
+          "integrity": "sha512-dCly/YXYDjzIeV5fvpZ16RIYqF4hiEnBJUPEHro62lGvkwhZ8LODB7Df+h32D3Xjp2kmhkAaQvhzac9TWbT6QA==",
+          "bundle": "walking-end",
+          "file": "walking-end.json",
+          "sha256": "964a084f4a9303b44d8394b3b07935af5dcd218f2545a74917e04da4fea767f1",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat",
+            "HoTT.Circle"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-b0d5799a92bab30e5569b779ba50bfc33969c8a7dab63bf4db778a0a34f332f2",
+      "label": "arithmetic · 0.1.2 / 0.1.2",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.2",
+          "tarball": "06406fe64098390555f8860802dd5d65a648a2546697099ab7b03dbffddf8f3e",
+          "integrity": "sha512-SVEwYaxtd2W8WTti+izUxsoCT4xqnOPLzDhMnsPeClFKmqZBcKDIBOO0qbL8pi+nIrL+YWFhDJuWDU782+PtoA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.2",
+          "tarball": "8e38b2d0493fa25d06dfc38a5acb0faef71e9fe71447fa63ca431500e51c1462",
+          "integrity": "sha512-dCly/YXYDjzIeV5fvpZ16RIYqF4hiEnBJUPEHro62lGvkwhZ8LODB7Df+h32D3Xjp2kmhkAaQvhzac9TWbT6QA==",
+          "bundle": "arithmetic",
+          "file": "arithmetic.json",
+          "sha256": "9cbbdfc8d760384ce1374b8978e81e7848840ad4912f23f6f32e39234d290e5b",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "env-81ce5b348cf1ffc5f6fcc7078fc4f8a2c5c246d15b7fea251211aa7b38694e0b",
+      "label": "core-stdlib · 0.1.2 / 0.1.2",
+      "status": "active",
+      "lock": {
+        "schema": 1,
+        "kind": "npm",
+        "policy": "exact-statement-no-axioms-v1",
+        "kernel": {
+          "name": "@hotdocx/endash-kernel",
+          "version": "0.1.2",
+          "tarball": "06406fe64098390555f8860802dd5d65a648a2546697099ab7b03dbffddf8f3e",
+          "integrity": "sha512-SVEwYaxtd2W8WTti+izUxsoCT4xqnOPLzDhMnsPeClFKmqZBcKDIBOO0qbL8pi+nIrL+YWFhDJuWDU782+PtoA==",
+          "node": "fc135fc9ed65c65367100e72088e2f492a8cf20c42c261204cd987cc567fe384",
+          "browser": "1ba54577b37095aa40df58b80deb8b3a53e76f7adf073698c4b93ab8eb0aed1f"
+        },
+        "stdlib": {
+          "name": "@hotdocx/endash-stdlib",
+          "version": "0.1.2",
+          "tarball": "8e38b2d0493fa25d06dfc38a5acb0faef71e9fe71447fa63ca431500e51c1462",
+          "integrity": "sha512-dCly/YXYDjzIeV5fvpZ16RIYqF4hiEnBJUPEHro62lGvkwhZ8LODB7Df+h32D3Xjp2kmhkAaQvhzac9TWbT6QA==",
+          "bundle": "core-stdlib",
+          "file": "core-stdlib.json",
+          "sha256": "1f4b4f70b57fd5c474753251e19d413805033189457e350e0277cc84809034b6",
+          "format": "endash-stdlib-package-v1",
+          "modules": [
+            "Init.Prelude",
+            "Init.Nat",
+            "Init.Data.List",
+            "Cat.WalkingEnd",
+            "Cat.WalkingArrow",
+            "Cat.Adjunction",
+            "Cat.ListBridge",
+            "HoTT.Circle",
+            "Cat.Simplicial",
+            "Cat.Cubical",
+            "Cat.Homology",
+            "Algebra.CAS",
+            "Cat.WeightedLimits",
+            "Topos.Sheaf",
+            "Algebra.Geometry",
+            "Cat.UnivalentSIP",
+            "HoTT.Groupoidify",
+            "Cat.JoinSpectra",
+            "HoTT.Spectra",
+            "Cat.StableExt",
+            "Cat.SpectralSeq",
+            "Cat.DirectedSpectra"
           ]
         }
       }

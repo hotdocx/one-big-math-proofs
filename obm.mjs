@@ -288,6 +288,30 @@ async function execute() {
     if (op === "publish" && value && /^[1-9]\d*$/.test(version??"")) return request("paper-work",{body:{action:"publish",slug:value,version:Number(version)}});
     throw new Error("Use paper list, paper read SLUG [EDITION], paper draft SLUG, paper audit SLUG [VERSION], paper template [MISSION], paper apply FILE.json or paper publish SLUG DRAFT_VERSION.");
   }
+  if (command === "presentations") {
+    const params = new URLSearchParams();
+    for (const arg of args) {
+      const at = arg.indexOf("=");
+      if (at < 1) throw new Error("Use key=value (preset, target, volume, project, audience, minutes, format).");
+      params.set(arg.slice(0, at), arg.slice(at + 1));
+    }
+    const qs = params.toString();
+    if (params.get("format") === "markdown") {
+      const res = await fetch(`${origin()}/api/one-big-math/v1/presentations${qs ? "?" + qs : ""}`, { redirect: "error" });
+      if (!res.ok) throw new Error(`Lab API returned HTTP ${res.status}.`);
+      return { markdown: await res.text() };
+    }
+    return request("presentations" + (qs ? "?" + qs : ""), { authenticated: false });
+  }
+  if ((command === "deck-check" || command === "deck-submit") && args[0]) {
+    const raw = JSON.parse(await readFile(resolve(args[0]), "utf8"));
+    const body = raw.unit
+      ? { ...raw, dryRun: command === "deck-check" }
+      : { requestId: crypto.randomUUID(), dryRun: command === "deck-check", byline: args[1] || "CLI contributor", unit: raw };
+    const out = await request("presentations", { body });
+    if (!out.ok) process.exitCode = 1;
+    return out;
+  }
   if (command === "environments" && !args.length) return registry;
   if (command === "replay" && args.length >= 2 && args.length <= 3) {
     const [claim, revision, candidate] = args;
