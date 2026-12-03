@@ -292,7 +292,7 @@ async function execute() {
     const params = new URLSearchParams();
     for (const arg of args) {
       const at = arg.indexOf("=");
-      if (at < 1) throw new Error("Use key=value (preset, target, volume, project, audience, minutes, format).");
+      if (at < 1) throw new Error("Use key=value (series, mission, claim, project, preset, target, volume, audience, minutes, format, view).");
       params.set(arg.slice(0, at), arg.slice(at + 1));
     }
     const qs = params.toString();
@@ -302,6 +302,49 @@ async function execute() {
       return { markdown: await res.text() };
     }
     return request("presentations" + (qs ? "?" + qs : ""), { authenticated: false });
+  }
+  if (command === "deck") {
+    const [op = "gallery", ...rest] = args;
+    if (op === "gallery") {
+      const data = await request("presentations?view=gallery", { authenticated: false });
+      return { series: data.series ?? [], openSlots: data.openSlots ?? [] };
+    }
+    if (op === "slots") {
+      const params = new URLSearchParams();
+      for (const arg of rest) {
+        const at = arg.indexOf("=");
+        if (at > 0) params.set(arg.slice(0, at), arg.slice(at + 1));
+      }
+      const qs = params.toString();
+      const data = await request("presentations" + (qs ? "?" + qs : ""), { authenticated: false });
+      return { seriesId: data.seriesId, slots: data.slots ?? [], openSlots: data.openSlots ?? [] };
+    }
+    if (op === "claim" && rest[0]) {
+      return request("presentations", {
+        body: { action: "claim-slot", slotId: rest[0], ...(rest[1] ? { byline: rest[1] } : {}) },
+      });
+    }
+    if ((op === "beat" || op === "release") && rest[0]) {
+      return request("presentations", {
+        body: { action: op === "beat" ? "heartbeat-slot" : "release-slot", slotId: rest[0] },
+      });
+    }
+    if ((op === "create-series" || op === "create-slot") && rest[0]) {
+      const raw = JSON.parse(await readFile(resolve(rest[0]), "utf8"));
+      return request("presentations", {
+        body: { requestId: crypto.randomUUID(), ...raw, action: op },
+      });
+    }
+    if ((op === "check" || op === "submit") && rest[0]) {
+      const raw = JSON.parse(await readFile(resolve(rest[0]), "utf8"));
+      const body = raw.unit
+        ? { ...raw, action: "submit-unit", dryRun: op === "check" }
+        : { action: "submit-unit", requestId: crypto.randomUUID(), dryRun: op === "check", byline: rest[1] || "CLI contributor", unit: raw };
+      const out = await request("presentations", { body });
+      if (!out.ok) process.exitCode = 1;
+      return out;
+    }
+    throw new Error("Use deck gallery | slots [series=SLUG mission=SLUG project=UUID] | claim <SLOT_UUID> [byline] | beat <SLOT_UUID> | release <SLOT_UUID> | create-series FILE.json | create-slot FILE.json | check FILE.json | submit FILE.json [byline]");
   }
   if ((command === "deck-check" || command === "deck-submit") && args[0]) {
     const raw = JSON.parse(await readFile(resolve(args[0]), "utf8"));
