@@ -1,0 +1,9 @@
+import HoTT.Circle
+
+namespace OneBigMath.Demo
+
+theorem comparisonSquare (p : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) :
+  Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (WalkingEnd.encode p) :=
+  WalkingEnd.encode_toCircle_eq_ofNat p
+
+end OneBigMath.Demo
