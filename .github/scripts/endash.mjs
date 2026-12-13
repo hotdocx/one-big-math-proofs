@@ -144,7 +144,9 @@ async function handle(number, event, wait) {
   if (!Number.isSafeInteger(number) || number < 1) throw new Error("Invalid pull request number");
   let pr = await github(`pulls/${number}`);
   if (pr.base.ref !== branchName || pr.base.repo.id !== repositoryId || !sha.test(pr.head.sha)) return;
-  if (event?.pull_request && (event.pull_request.head.sha !== pr.head.sha || event.pull_request.number !== number)) return;
+  if (event && (event.pull_request.head.sha !== pr.head.sha || event.pull_request.id !== pr.id ||
+      event.pull_request.user.id !== pr.user.id || event.pull_request.base.repo.id !== repositoryId ||
+      event.pull_request.base.ref !== branchName || event.action === "closed" && pr.state !== "closed")) return;
   const head = pr.head.sha;
   let result = await verdict(number, head);
   if (pr.state === "closed") {
@@ -172,6 +174,7 @@ async function handle(number, event, wait) {
         marker, content: bytes.toString("base64") });
     } catch (error) {
       if (![403, 404, 409, 422].includes(error.status)) throw error;
+      console.warn(`::warning::PR #${number} was not queued (lab HTTP ${error.status}). Check the lease and author-supplied marker.`);
       await setStatus(head, "error", "Claim this task and add the PR marker from the desk.", site + "/desk");
       return;
     }
@@ -238,6 +241,7 @@ async function main() {
   const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
   if (process.env.GITHUB_REPOSITORY_ID !== String(repositoryId) || (event.repository && event.repository.id !== repositoryId)) throw new Error("Unexpected repository");
   if (process.env.GITHUB_EVENT_NAME === "pull_request_target") return handle(event.pull_request.number, event, true);
+  if (!["workflow_dispatch", "schedule"].includes(process.env.GITHUB_EVENT_NAME)) throw new Error("Unexpected intake event");
   if (process.env.INPUT_PULL) return handle(Number(process.env.INPUT_PULL), null, true);
   const outstanding = await json(lab + "?pendingLandings=1&repositoryId=" + repositoryId);
   const pagePath = `pulls?state=open&base=${encodeURIComponent(branchName)}&sort=created&direction=asc&per_page=20`;
