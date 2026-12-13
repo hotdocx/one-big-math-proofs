@@ -179,17 +179,22 @@ async function handle(number, event, wait) {
       return;
     }
   }
-  if (result.repository !== repository || result.headSha !== head || result.blobSha !== file.blobSha || result.path !== file.path) {
-    throw new Error("Candidate and lab result disagree");
+  function checkResult(record) {
+    if (record?.repositoryId !== repositoryId || record.repository !== repository || record.pullRequest !== number ||
+        record.headSha !== head || record.blobSha !== file.blobSha || record.path !== file.path) {
+      throw new Error("Candidate and lab result disagree");
+    }
   }
+  checkResult(result);
   const target = `${site}/claims/${encodeURIComponent(result.claimId)}?revision=${result.revision}`;
   if (["pending", "checking"].includes(result.status)) {
     await setStatus(head, "pending", "Queued for the hosted Endash checker.", target);
-    const shortWait = Math.max(0, Math.min(6, Number(process.env.OBM_PR_POLL_COUNT ?? 3) || 0));
-    for (let attempt = 0; wait && attempt < shortWait && ["pending", "checking"].includes(result.status); attempt++) {
+    // The hosted broker wakes every two minutes. Cover two cycles, including a cold start.
+    const polls = Math.max(0, Math.min(20, Number(process.env.OBM_PR_POLL_COUNT ?? 20) || 0));
+    for (let attempt = 0; wait && attempt < polls && ["pending", "checking"].includes(result.status); attempt++) {
       await delay(12_000);
       result = await verdict(number, head);
-      if (!result) throw new Error("Queued submission unavailable");
+      checkResult(result);
     }
   }
   if (["pending", "checking"].includes(result.status)) return;
