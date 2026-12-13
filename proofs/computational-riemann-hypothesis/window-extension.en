@@ -1,0 +1,11 @@
+import Init.Nat
+
+namespace OneBigMath.RH
+
+theorem windowExtension (b a : Nat) : Nat.leProp a (Nat.add a b) :=
+  Nat.rec (fun k => Nat.leProp k (Nat.add k b))
+    (Nat.zero_le b)
+    (fun k ih => @Nat.succ_le_succ k (Nat.add k b) ih)
+    a
+
+end OneBigMath.RH
