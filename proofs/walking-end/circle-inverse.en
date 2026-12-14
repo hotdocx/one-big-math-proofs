@@ -1,0 +1,7 @@
+import HoTT.Circle
+
+namespace OneBigMath.Demo
+
+theorem circleInverse : IsIso (Path Circle) Circle.base Circle.base Circle.loop := Circle.loop_isIso
+
+end OneBigMath.Demo
