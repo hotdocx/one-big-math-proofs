@@ -19,6 +19,17 @@ export function requireEnvironment(id, purpose = "replay") {
   return environment;
 }
 
+// Only an independent historical comparison can follow this explicit pin.
+// Submission, lease and credit checks always use the assigned environment.
+export function comparisonEnvironment(original) {
+  if (original.status !== "quarantined" || !original.recheckEnvironment)
+    return requireEnvironment(original.id);
+  const next = requireEnvironment(original.recheckEnvironment);
+  if (next.lock.kind !== "npm" || next.lock.policy !== original.lock.policy)
+    throw new Error("No compatible independent checker is registered.");
+  return next;
+}
+
 export function matchesVerifier(environment, verifier, policy) {
   const { lock, id } = environment;
   return verifier.name === "Endash" && lock.policy === policy && lock.kernel.version === verifier.version &&

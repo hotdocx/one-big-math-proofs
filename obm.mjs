@@ -380,7 +380,7 @@ async function execute() {
       if (pin.statementSha256!==digest(statement)) throw new Error("The adjacent environment record belongs to another target.");
       id=pin.environmentId;
     }
-    const report=compare(statement,candidate,id);
+    const report=compare(statement,candidate,id ?? registry.defaultEnvironment);
     if (!report.ok) process.exitCode=1;
     return report;
   }

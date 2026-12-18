@@ -39,7 +39,7 @@ for (const folder of folders) for (const file of readdirSync(folder).filter(n=>/
     try {
       const out=replayReceipt(evidence,candidate==="original" ? undefined : candidate);
       console.log(JSON.stringify(out));
-      if (out.originalEnvironment && !out.ok) failed=true;
+      if ((!candidate || candidate==="original" || out.originalEnvironment) && !out.ok) failed=true;
     } catch(error) {
       console.log(JSON.stringify({receipt:id,environment:candidate??"original",status:"unavailable",message:error.message}));
       if (!candidate || candidate==="original") failed=true;

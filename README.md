@@ -1,5 +1,7 @@
 # One Big Math proofs
 
+> **[18 December 2026 correction](environments/correction.md).** Earlier Endash checkers could accept an invalid path-induction equality. All 15 published receipts passed independent checks with 0.1.6. Quarantined checkers are closed to submissions and execution.
+
 Contribute Endash proofs to One Big Math. The Computational Riemann Hypothesis program starts with clearly scoped arithmetic prerequisites. The WalkingEnd demonstration investigates a category with one object and one generating endomorphism. [Open the lab](https://hotdocx.github.io/), [Work desk](https://hotdocx.github.io/lab/desk)
 
 ## Take a unit

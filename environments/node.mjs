@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { canonical } from "./canonical.mjs";
-import { objectName, receiptEnvironment, requireEnvironment } from "./registry.mjs";
+import { comparisonEnvironment, objectName, receiptEnvironment, requireEnvironment } from "./registry.mjs";
 
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const directory = fileURLToPath(new URL("./",import.meta.url));
@@ -55,9 +55,13 @@ export function replayReceipt(evidence,candidate) {
       sha256(statement)!==receipt.statement.sha256 || sha256(proof)!==receipt.proof.sha256)
     throw new Error("The evidence does not match the receipt.");
   const original = receiptEnvironment(receipt.verifier,receipt.policy);
-  const environment = checkedLock(candidate ?? original.id);
+  if ("env-" + sha256(canonical(original.lock)) !== original.id) throw new Error("The original receipt lock has changed.");
+  const environment = checkedLock(candidate ?? comparisonEnvironment(original).id);
+  if (environment.lock.policy !== receipt.policy) throw new Error("The comparison policy differs from the original.");
+
   const report = verifierFor(environment.id)(statement,proof);
   const got = new Set(report.targetTheoremsVerified);
-  return { receipt:receipt.id, original:original.id, environment:environment.id, originalEnvironment:environment.id===original.id,
+  return { receipt:receipt.id, original:original.id, originalStatus:original.status,
+    comparison:environment.id === original.id ? "original" : "independent", environment:environment.id, originalEnvironment:environment.id===original.id,
     ok:report.ok && got.size===receipt.declarations.length && receipt.declarations.every(name=>got.has(name)), declarations:report.targetTheoremsVerified, violations:report.violations };
 }
